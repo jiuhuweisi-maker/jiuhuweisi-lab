@@ -1,0 +1,270 @@
+/**
+ * 作品列表数据配置。
+ * 新增项目时只需在 `projects` 数组中追加一条对象，首页卡片、分类计数与 `/play/:slug` 路由会自动同步。
+ */
+
+export type ProjectDomain = 'web-viz' | 'desktop-game' | 'ai-design';
+
+export type ProjectStatus = 'playable' | 'live-site' | 'open-source' | 'local-first';
+
+export type WorksFilterId = 'all' | 'web-viz' | 'desktop-game' | 'ai-design' | 'playable';
+
+export type PreviewKind =
+  | 'stock-kline'
+  | 'stock-sim-game'
+  | 'tavern-grid'
+  | 'game-deck'
+  | 'lab-nodes'
+  | 'skill-cards';
+
+export interface ProjectLaunch {
+  mode: 'internal' | 'iframe' | 'external';
+  internalId?: 'stock-price-reveal';
+  url?: string;
+  ctaLabel?: string;
+  runtimeNote?: string;
+}
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  domain: ProjectDomain;
+  status: ProjectStatus;
+  tags: string[];
+  featured?: boolean;
+  preview: {
+    kind: PreviewKind;
+    image?: string;
+    alt?: string;
+  };
+  launch: ProjectLaunch;
+  repoUrl?: string;
+  updatedAt: string;
+  highlights: string[];
+}
+
+export const DOMAIN_META: Record<ProjectDomain, { label: string; shortLabel: string }> = {
+  'web-viz': { label: '网页与可视化', shortLabel: '网页 / 可视化' },
+  'desktop-game': { label: '桌面与游戏工具', shortLabel: '桌面 / 游戏工具' },
+  'ai-design': { label: 'AI 与设计系统', shortLabel: 'AI / 设计系统' },
+};
+
+export const WORKS_FILTER_OPTIONS: { id: WorksFilterId; label: string }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'web-viz', label: '网页与可视化' },
+  { id: 'desktop-game', label: '桌面与游戏工具' },
+  { id: 'ai-design', label: 'AI 与设计系统' },
+  { id: 'playable', label: '站内可玩' },
+];
+
+export const FEATURED_SLUGS = [
+  'bistros-tavern',
+  'stock-sim-game',
+  'pukey-auto-drink',
+  'stock-price-reveal',
+] as const;
+
+export const STATUS_META: Record<
+  ProjectStatus,
+  { label: string; dotClass: string; badgeClass: string }
+> = {
+  playable: {
+    label: '可试玩',
+    dotClass: 'bg-emerald-500',
+    badgeClass: 'bg-emerald-500/10 text-emerald-700',
+  },
+  'live-site': {
+    label: '在线站点',
+    dotClass: 'bg-[#0071e3]',
+    badgeClass: 'bg-[#0071e3]/10 text-[#005bb5]',
+  },
+  'local-first': {
+    label: '本地工具',
+    dotClass: 'bg-amber-500',
+    badgeClass: 'bg-amber-500/12 text-amber-800',
+  },
+  'open-source': {
+    label: '开源项目',
+    dotClass: 'bg-slate-400',
+    badgeClass: 'bg-black/[0.05] text-[#515154]',
+  },
+};
+
+export const projects: ProjectItem[] = [
+  {
+    slug: 'bistros-tavern',
+    title: "Bistro's Tavern 小酒馆主页",
+    subtitle: 'jiuhuweisi.me · Astro 个人站点',
+    description:
+      '用 Astro + TypeScript 制作的像素风个人小酒馆主页，托管在 GitHub Pages。包含酒馆场景、角色互动与委托板，支持站内预览或新窗口访问。',
+    domain: 'web-viz',
+    status: 'live-site',
+    tags: ['像素主页', 'Astro', 'TypeScript'],
+    featured: true,
+    preview: {
+      kind: 'tavern-grid',
+      image: '/images/covers/bistros-tavern-hero.webp',
+      alt: "Bistro's Tavern 像素风个人小酒馆主页",
+    },
+    launch: {
+      mode: 'iframe',
+      url: 'https://jiuhuweisi.me',
+      ctaLabel: '站内预览',
+      runtimeNote: '已通过站内容器嵌入线上站点；若加载缓慢，可点击右上角在新窗口打开。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/jiuhuweisi-maker.github.io',
+    updatedAt: '2026-11',
+    highlights: [
+      '使用 Astro + TypeScript 构建的静态个人站点，自定义域名为 jiuhuweisi.me。',
+      '保留酒馆氛围、角色互动与像素艺术视觉表达，作为个人作品档案入口。',
+      '本站提供带加载状态、超时提示与新窗口跳转的嵌入式浏览体验。',
+    ],
+  },
+  {
+    slug: 'stock-sim-game',
+    title: '股票模拟交易小游戏',
+    subtitle: '虚拟行情 · 模拟事件 · 现金账户决策',
+    description:
+      '虚拟行情与模拟事件驱动的现金账户交易游戏，支持逐日推进、事件揭晓、限价挂单与本地存档。非真实行情、非真实公告、非投资建议。',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['模拟交易游戏', '虚拟行情', '现金账户'],
+    featured: true,
+    preview: {
+      kind: 'stock-sim-game',
+    },
+    launch: {
+      mode: 'iframe',
+      url: '/games/stock-sim-game/index.html?mode=infinite&seed=INF-2026',
+      ctaLabel: '立即试玩',
+      runtimeNote:
+        '纯现金账户模拟游戏：无限模拟采用虚拟行情与模拟事件，非真实行情、非真实公告、非投资建议；可点击右上角新窗口全屏打开。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/stock-sim-game',
+    updatedAt: '2026-12',
+    highlights: [
+      '虚拟行情与模拟事件驱动：事件卡揭晓前自动停播等待决策，支持市价/限价整股买卖与撤单。',
+      '独立现金账户引擎与 IndexedDB 本地存档，严禁杠杆、做空与真实下单，非真实行情或投资建议。',
+    ],
+  },
+  {
+    slug: 'pukey-auto-drink',
+    title: '《酒诡 Pukey》桌面控制中心',
+    subtitle: 'PUKEY GODDESS SHOT TRICK · Windows 本地工具',
+    description:
+      '围绕《PUKEY GODDESS SHOT TRICK / Drunken Goddess Reflux》制作的本地 Windows 桌面工具与自动化实验，结合 WebView2 界面、视觉识别、桌面交互与 UE4SS 状态读取。',
+    domain: 'desktop-game',
+    status: 'local-first',
+    tags: ['Windows 工具', '游戏辅助', 'WebView2', '视觉识别'],
+    featured: true,
+    preview: {
+      kind: 'game-deck',
+    },
+    launch: {
+      mode: 'external',
+      url: 'https://github.com/jiuhuweisi-maker/pukey-auto-drink',
+      ctaLabel: '查看详情',
+      runtimeNote: '需配合 Windows 10/11 桌面环境与目标游戏本体在本地运行，网页端仅展示界面预览与工程说明。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/pukey-auto-drink',
+    updatedAt: '2026-12',
+    highlights: [
+      '暗黑红金 WebView2 控制中心：集成对局代打、11 结局路线、快捷修改、浮窗设置与运行日志六大页面。',
+      '结合模板匹配/视觉识别、桌面键鼠交互与可选 UE4SS 内存桥状态读取，单机学习辅助用途。',
+      '提供全局小键盘热键（Num 1–9）与游戏内指引浮窗，关窗时自动释放后台线程。',
+    ],
+  },
+  {
+    slug: 'ai-automation-lab',
+    title: 'AI 自动化实验室',
+    subtitle: 'Multi-Model & Workflows',
+    description:
+      '记录 AI Agent 协作、多模型接口、自动化剪辑与工作流实验的公开笔记仓库，按证据状态沉淀可复用的实践方法。',
+    domain: 'ai-design',
+    status: 'open-source',
+    tags: ['AI 工作流', 'Agent 协作', '多模型 API'],
+    preview: {
+      kind: 'lab-nodes',
+    },
+    launch: {
+      mode: 'external',
+      url: 'https://github.com/jiuhuweisi-maker/ai-automation-lab',
+      ctaLabel: '查看详情',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/ai-automation-lab',
+    updatedAt: '2026-11',
+    highlights: [
+      '覆盖 AI Agent 协作、多模型 API、VPS 自动化、网站开发与视频自动剪辑等方向。',
+      '坚持区分「已验证 / 进行中 / 待整理」，包含公开脱敏脚本与阶段性实验记录。',
+    ],
+  },
+  {
+    slug: 'stock-price-reveal',
+    title: '股票走势揭晓工作台',
+    subtitle: 'Stock Price Reveal · Canvas 2D',
+    description:
+      '输入股票或切换内置样本，体验 A 股、港股、美股的历史行情与收益揭晓动态走势动画，支持画幅切换、倍速播放与导出 PNG / CSV。',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['数据可视化', 'Canvas 2D', '多市场'],
+    featured: true,
+    preview: {
+      kind: 'stock-kline',
+    },
+    launch: {
+      mode: 'internal',
+      internalId: 'stock-price-reveal',
+      ctaLabel: '立即试玩',
+      runtimeNote:
+        '网页端支持完整揭晓预览、历史行情交互、PNG 与 CSV 导出；导出 MP4 视频需运行本地版并安装 ffmpeg。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/stock-price-reveal',
+    updatedAt: '2026-11',
+    highlights: [
+      '完整的 StockReveal Canvas 2D 揭晓动画：渐变面积填充、买入基准虚线、等距 Y 轴刻度与片尾总结卡片。',
+      '支持「历史行情」模式：收盘价折线 / K 线蜡烛图、成交量柱状图与鼠标/触摸悬停 OHLC 查询。',
+      '内置 5 只真实历史日线样本开箱即用，并支持全市场实时搜索与多市场前复权切换。',
+      '可切换 9:16、16:9、1:1 画幅与非线性横轴时间跨度滑块，一键导出高清 PNG 帧或 CSV 日线数据。',
+    ],
+  },
+  {
+    slug: 'web-frontend-design',
+    title: 'Web Frontend Design Skills',
+    subtitle: 'Reusable Agent Skills',
+    description:
+      '面向前端构建的可复用 Skills：涵盖响应式布局系统指南，以及 React 生态下 UI 与动效组件的选型方法。',
+    domain: 'ai-design',
+    status: 'open-source',
+    tags: ['设计系统', 'Agent Skills', 'React UI'],
+    preview: {
+      kind: 'skill-cards',
+    },
+    launch: {
+      mode: 'external',
+      url: 'https://github.com/jiuhuweisi-maker/web-frontend-design',
+      ctaLabel: '查看详情',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/web-frontend-design',
+    updatedAt: '2026-12',
+    highlights: [
+      '包含 frontend-layout-systems（Apple HIG / M3 / Fluent 2 / Carbon / Atlassian / Ant Design）。',
+      '包含 react-ui-library-selection（区分源码复制与运行时包、核验许可与 React 兼容性）。',
+    ],
+  },
+];
+
+export function getFeaturedProject(): ProjectItem | undefined {
+  return projects.find((item) => item.featured) ?? projects[0];
+}
+
+export function getFeaturedProjects(): ProjectItem[] {
+  return FEATURED_SLUGS.map((slug) => projects.find((item) => item.slug === slug)).filter(
+    (item): item is ProjectItem => Boolean(item)
+  );
+}
+
+export function getProjectBySlug(slug: string): ProjectItem | undefined {
+  return projects.find((item) => item.slug === slug);
+}

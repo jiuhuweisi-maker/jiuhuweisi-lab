@@ -1,0 +1,67 @@
+[
+  {
+    "id": "1.600519",
+    "code": "600519",
+    "name": "贵州茅台",
+    "exchange": "沪市",
+    "currency": "CNY",
+    "source": "腾讯财经",
+    "startDate": "2011-03-01",
+    "endDate": "2026-12-22",
+    "count": 3840,
+    "lastClose": 1530,
+    "returnPct": 0
+  },
+  {
+    "id": "116.00700",
+    "code": "00700",
+    "name": "腾讯控股",
+    "exchange": "港股",
+    "currency": "HKD",
+    "source": "腾讯财经",
+    "startDate": "2011-05-24",
+    "endDate": "2026-12-22",
+    "count": 3840,
+    "lastClose": 344.6,
+    "returnPct": 0
+  },
+  {
+    "id": "0.300750",
+    "code": "300750",
+    "name": "宁德时代",
+    "exchange": "深市 / 北交所",
+    "currency": "CNY",
+    "source": "腾讯财经",
+    "startDate": "2018-06-11",
+    "endDate": "2026-12-22",
+    "count": 2072,
+    "lastClose": 207.76,
+    "returnPct": 0
+  },
+  {
+    "id": "105.AAPL",
+    "code": "AAPL",
+    "name": "Apple",
+    "exchange": "纳斯达克",
+    "currency": "USD",
+    "source": "Yahoo Finance",
+    "startDate": "2016-01-04",
+    "endDate": "2026-12-21",
+    "count": 2758,
+    "lastClose": 342.010009765625,
+    "returnPct": 1198.6
+  },
+  {
+    "id": "105.NVDA",
+    "code": "NVDA",
+    "name": "NVIDIA",
+    "exchange": "纳斯达克",
+    "currency": "USD",
+    "source": "Yahoo Finance",
+    "startDate": "2016-01-04",
+    "endDate": "2026-12-21",
+    "count": 2758,
+    "lastClose": 141.44000244140625,
+    "returnPct": 17377.9
+  }
+]
