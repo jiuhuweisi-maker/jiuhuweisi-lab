@@ -38,7 +38,7 @@ export default defineConfig({
     port: 5173,
     host: true,
     watch: {
-      ignored: ['**/*.zip'],
+      ignored: ['**/*.zip', '**/*.gif', '**/docs/**', '**/demo-gifs/**'],
     },
   },
   preview: {
