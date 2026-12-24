@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
 
 interface IframeExperienceShellProps {
@@ -25,6 +25,7 @@ export function IframeExperienceShell({
   const [reloadKey, setReloadKey] = useState(0);
   const [status, setStatus] = useState<'loading' | 'loaded' | 'timeout'>('loading');
   const [autoHeight, setAutoHeight] = useState<number | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const isLocalEmbed = url.startsWith('/');
 
   useEffect(() => {
@@ -51,6 +52,51 @@ export function IframeExperienceShell({
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [isLocalEmbed]);
+
+  // 向同源本地 iframe 同步父窗口滚动后的可视区顶部偏移，确保内部悬浮新闻卡始终停在屏幕右上角
+  useEffect(() => {
+    if (!isLocalEmbed || typeof window === 'undefined') return;
+    let raf = 0;
+    let lastTop = -1;
+    let lastVh = -1;
+
+    const sendViewport = () => {
+      raf = 0;
+      const iframe = iframeRef.current;
+      if (!iframe || !iframe.contentWindow) return;
+      const rect = iframe.getBoundingClientRect();
+      const header = document.querySelector('header');
+      const navH = header ? header.getBoundingClientRect().height : 68;
+      const safeTop = Math.ceil(navH + 12);
+      const topOffset = Math.max(0, Math.round(safeTop - rect.top));
+      const viewportHeight = window.innerHeight;
+      if (Math.abs(topOffset - lastTop) <= 1 && Math.abs(viewportHeight - lastVh) <= 1) {
+        return;
+      }
+      lastTop = topOffset;
+      lastVh = viewportHeight;
+      iframe.contentWindow.postMessage(
+        { type: 'ssg:viewport', topOffset, viewportHeight },
+        window.location.origin
+      );
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(sendViewport);
+    };
+
+    sendViewport();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const timer = window.setTimeout(sendViewport, 200);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [isLocalEmbed, status, autoHeight, reloadKey]);
 
   const handleReload = () => {
     setReloadKey((k) => k + 1);
@@ -135,6 +181,7 @@ export function IframeExperienceShell({
         )}
 
         <iframe
+          ref={iframeRef}
           key={reloadKey}
           src={url}
           title={title}
