@@ -69,6 +69,15 @@ const PROJECT_ACCENT: Record<string, AccentConfig> = {
     ctaClass: 'bg-[#166534] text-white hover:bg-[#14532d]',
     borderHoverClass: 'hover:border-emerald-400/80 focus-within:border-emerald-400/80',
   },
+  // 静物叠塔 棚拍石板灰
+  'monolith-stack': {
+    labelText: 'text-[#334155]',
+    badgeClass: 'border-slate-200 bg-slate-50 text-[#334155]',
+    dotClass: 'bg-[#475569]',
+    ctaClass: 'bg-[#1d1e26] text-white hover:bg-[#0f172a]',
+    borderHoverClass: 'hover:border-slate-400/80 focus-within:border-slate-400/80',
+    metaBadge: '懒加载 · 白昼/暗夜双光影',
+  },
 };
 
 const DEFAULT_ACCENT: AccentConfig = {

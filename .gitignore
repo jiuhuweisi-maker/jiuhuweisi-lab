@@ -7,6 +7,8 @@ dist/
 
 # Independent sub-project source directory at repo root (keep public/games/stock-sim-game/)
 /stock-sim-game/
+/douyin-stock-sim/
+/douyin-monolith-stack/
 
 # Demo GIF deliverables & archives
 demo-gifs/

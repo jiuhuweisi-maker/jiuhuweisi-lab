@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Pause, Play, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Box, Pause, Play, Sparkles } from 'lucide-react';
 import { useViewportActive } from '../hooks/useViewportActive';
 import { usePerfTier } from '../hooks/usePerfTier';
 import { GooeySlider } from './ui/GooeySlider';
@@ -8,6 +9,7 @@ import { HeroParticles } from './effects/HeroParticles';
 import { StageBorderBeam } from './ui/StageBorderBeam';
 import { BeamField } from './ui/BeamField';
 import { InView } from './motion-primitives/InView';
+import { MonolithStackCover } from './covers/MonolithStackCover';
 
 /**
  * 交互实验区（#lab 内容体，由 HomePage 外层 #lab 壳懒加载挂载）：
@@ -40,7 +42,9 @@ export function InteractiveLabSection() {
               这里存放本站实际复用的 UI 交互实验，可以直接拖动、悬停或点击体验，与上面的正式作品与可试玩项目区分归类。
             </p>
           </div>
-          <span className="tabular-nums text-[12.5px] text-[#86868b]">共 3 组可操作实验</span>
+          <span className="tabular-nums text-[12.5px] text-[#86868b]">
+            3 组控件小样 · 1 个 3D 互动实验
+          </span>
         </InView>
 
         <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -248,6 +252,53 @@ export function InteractiveLabSection() {
             </article>
           </InView>
         </div>
+
+        {/* 轻量 3D 互动实验入口卡片（纯 SVG 封面，点击跳转懒加载路由 /play/monolith-stack） */}
+        <InView delay={0.14} className="mt-5">
+          <article className="group grid grid-cols-1 overflow-hidden rounded-[22px] border border-black/[0.07] bg-white shadow-[var(--shadow-card)] transition-[box-shadow,border-color] duration-200 hover:border-slate-300/90 hover:shadow-[var(--shadow-card-hover)] md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+            <Link
+              to="/play/monolith-stack"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="relative block aspect-[16/10] w-full overflow-hidden border-b border-black/[0.06] md:aspect-auto md:min-h-[190px] md:border-b-0 md:border-r"
+            >
+              <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                <MonolithStackCover />
+              </div>
+            </Link>
+
+            <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 md:flex-row md:items-center md:gap-8">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#334155]">
+                    <Box className="h-3 w-3" />
+                    3D 空间实验
+                  </span>
+                  <span className="text-[11px] text-[#86868b]">Three.js · 按需懒加载</span>
+                </div>
+                <h3 className="mt-2.5 text-[19px] font-semibold tracking-tight text-[#1d1e26]">
+                  <Link to="/play/monolith-stack" className="hover:opacity-80">
+                    静物叠塔 · Monolith Stack
+                  </Link>
+                </h3>
+                <p className="zh-copy mt-1 max-w-[52ch] text-[13.5px] text-[#585b68]">
+                  等轴正交棚拍几何堆叠小游戏，内置五声音阶合成音效与白昼/暗夜双展厅光影；首页仅渲染静态矢量封面，点击后按需加载 3D 引擎。
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                <Link
+                  to="/play/monolith-stack"
+                  data-lab-monolith-entry="true"
+                  className="btn-interactive inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#1d1e26] px-5 text-[13.5px] font-medium text-white hover:bg-[#0f172a]"
+                >
+                  <span>进入 3D 体验</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        </InView>
       </div>
   );
 }

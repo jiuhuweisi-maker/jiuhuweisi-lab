@@ -15,11 +15,12 @@ export type PreviewKind =
   | 'tavern-grid'
   | 'game-deck'
   | 'lab-nodes'
-  | 'skill-cards';
+  | 'skill-cards'
+  | 'monolith-stack';
 
 export interface ProjectLaunch {
   mode: 'internal' | 'iframe' | 'external';
-  internalId?: 'stock-price-reveal';
+  internalId?: 'stock-price-reveal' | 'monolith-stack';
   url?: string;
   ctaLabel?: string;
   runtimeNote?: string;
@@ -198,6 +199,31 @@ export const projects: ProjectItem[] = [
     highlights: [
       '覆盖 AI Agent 协作、多模型 API、VPS 自动化、网站开发与视频自动剪辑等方向。',
       '坚持区分「已验证 / 进行中 / 待整理」，包含公开脱敏脚本与阶段性实验记录。',
+    ],
+  },
+  {
+    slug: 'monolith-stack',
+    title: '静物叠塔 · Monolith Stack',
+    subtitle: 'Three.js · 极简棚拍 3D 物理堆叠',
+    description:
+      '等轴正交视角下的极简几何堆叠小游戏：精准切落、五声音阶 Web Audio 合成泛音、白昼棚拍与暗夜展厅双光影，按需懒加载。',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['Web 3D', 'Three.js', 'Web Audio'],
+    preview: {
+      kind: 'monolith-stack',
+    },
+    launch: {
+      mode: 'internal',
+      internalId: 'monolith-stack',
+      ctaLabel: '立即试玩',
+      runtimeNote: '支持点击 / 轻触 / 空格落子；右上角可切换白昼静物棚与暗夜展厅光影。',
+    },
+    updatedAt: '2026-12',
+    highlights: [
+      '纯程序化 Three.js 磨砂/石膏方碑材质与等轴正交三点布光，支持白昼与暗夜双展厅光影切换。',
+      '精准对齐触发呼吸光环、微粒轻扬与五声音阶泛音；连续 4 次精准吸附触发共振延展。',
+      '独立子路由与 vendor-three 懒加载分包，首页零 3D 运行开销，完整适配桌面与手机触控。',
     ],
   },
   {

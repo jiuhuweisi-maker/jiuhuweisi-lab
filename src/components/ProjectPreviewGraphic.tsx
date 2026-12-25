@@ -5,6 +5,7 @@ import { useViewportActive } from '../hooks/useViewportActive';
 import { MiniStockPreview } from '../games/stock-price-reveal/MiniStockPreview';
 import { PukeyMotionCover } from './covers/PukeyMotionCover';
 import { StockSimMotionCover } from './covers/StockSimMotionCover';
+import { MonolithStackCover } from './covers/MonolithStackCover';
 
 interface ProjectPreviewGraphicProps {
   kind: PreviewKind;
@@ -88,6 +89,10 @@ export function ProjectPreviewGraphic({
 
   if (kind === 'stock-sim-game') {
     return <StockSimMotionCover compact />;
+  }
+
+  if (kind === 'monolith-stack') {
+    return <MonolithStackCover compact />;
   }
 
   return (

@@ -1291,6 +1291,20 @@ input[type="search"]::-webkit-search-decoration {
 .cover-skills-row-2 { animation-delay: 0.45s; }
 .cover-skills-row-3 { animation-delay: 0.9s; }
 
+/* 6. 静物叠塔（Monolith Stack）：顶层几何块极轻等轴往复滑行 */
+@keyframes monolith-cover-slide {
+  0%, 100% {
+    transform: translate3d(-14px, -4px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 5px, 0);
+  }
+}
+
+.cover-monolith-slide {
+  animation: monolith-cover-slide 3.6s ease-in-out infinite;
+}
+
 /* 统一离屏暂停 */
 [data-anim-active="false"] .cover-tavern-lantern,
 [data-anim-active="false"] .cover-tavern-moon,
@@ -1302,7 +1316,8 @@ input[type="search"]::-webkit-search-decoration {
 [data-anim-active="false"] .cover-sim-bs-ring,
 [data-anim-active="false"] .cover-ai-packet,
 [data-anim-active="false"] .cover-ai-node-ring,
-[data-anim-active="false"] .cover-skills-row {
+[data-anim-active="false"] .cover-skills-row,
+[data-anim-active="false"] .cover-monolith-slide {
   animation-play-state: paused !important;
 }
 

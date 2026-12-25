@@ -1,9 +1,14 @@
+import { Suspense, lazy } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, CheckCircle2, Info } from 'lucide-react';
 import { STATUS_META, getProjectBySlug } from '../data/projects';
 import { StockPlayground } from '../games/stock-price-reveal/StockPlayground';
 import { IframeExperienceShell } from '../components/IframeExperienceShell';
 import { ProjectPreviewGraphic } from '../components/ProjectPreviewGraphic';
+
+const MonolithStackGame = lazy(
+  () => import('../games/monolith-stack/MonolithStackGame')
+);
 
 export function PlayPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -78,6 +83,19 @@ export function PlayPage() {
       {/* 核心体验分发 */}
       {project.launch.mode === 'internal' &&
         project.launch.internalId === 'stock-price-reveal' && <StockPlayground />}
+
+      {project.launch.mode === 'internal' &&
+        project.launch.internalId === 'monolith-stack' && (
+          <Suspense
+            fallback={
+              <div className="flex h-[62dvh] min-h-[430px] max-h-[780px] sm:h-[74dvh] sm:min-h-[520px] w-full items-center justify-center rounded-[24px] border border-black/[0.08] bg-[#f4f3ef] text-[13.5px] text-[#585b68]">
+                正在加载 3D 静物棚…
+              </div>
+            }
+          >
+            <MonolithStackGame />
+          </Suspense>
+        )}
 
       {project.launch.mode === 'iframe' && project.launch.url && (
         <IframeExperienceShell
