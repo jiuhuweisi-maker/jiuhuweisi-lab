@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>凑企鹅 hey? · 3D 雪地预览</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      overscroll-behavior: none;
+      background: #cfe8f8;
+      font-family: "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: #162942;
+    }
+    canvas {
+      display: block; width: 100%; height: 100%;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas:active { cursor: grabbing; }
+    .hud {
+      position: fixed; left: 20px; top: 18px; pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.75);
+      z-index: 10;
+    }
+    .hud h1 { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; color: #0f2544; }
+    .hud p { margin-top: 4px; font-size: 12px; color: #36567c; }
+    .controls {
+      position: fixed; right: 20px; top: 18px; display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: flex-end; max-width: 380px;
+      z-index: 20;
+    }
+    button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: nowrap;
+    }
+    .controls button {
+      border: 1.5px solid rgba(15, 37, 68, 0.2);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #0f2544;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(24, 64, 110, 0.12);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .controls button:hover { transform: translateY(-1px); background: #fff; }
+    .controls button[aria-pressed="true"] {
+      background: #142a4c; color: #fff; border-color: #142a4c;
+    }
+    .bottom-bar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px;
+      display: flex; gap: 8px;
+      z-index: 20;
+    }
+    .bottom-bar button {
+      border: 1.5px solid rgba(15, 37, 68, 0.18);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      color: #0f2544; cursor: pointer;
+    }
+    .bottom-bar button:hover { background: #fff; }
+    #bubble {
+      position: fixed; left: 50%; top: 50%;
+      transform: translate(-50%, -120%) scale(0);
+      background: #fff;
+      color: #12151f;
+      border: 3px solid #12151f;
+      border-radius: 26px;
+      padding: 8px 22px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 24px rgba(14, 34, 66, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.18s cubic-bezier(.22, 1.4, .36, 1), opacity 0.18s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    #bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+      border: 10px solid transparent; border-top-color: #12151f; border-bottom: 0;
+    }
+    #bubble::before {
+      content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+      border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; z-index: 1;
+    }
+    #bubble.show { opacity: 1; transform: translate(-50%, -120%) scale(1); }
+
+    #loading {
+      position: fixed; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(15, 37, 68, 0.16);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(24, 64, 110, 0.16);
+      color: #0f2544;
+      font-size: 13px;
+      font-weight: 700;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    #loading.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #loading.error {
+      color: #9e1f2d;
+      border-color: rgba(158, 31, 45, 0.28);
+      background: rgba(255, 245, 246, 0.94);
+    }
+    #loading.error .loading-dot {
+      display: none;
+    }
+    .loading-dot {
+      width: 14px; height: 14px; flex: 0 0 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(20, 42, 76, 0.22);
+      border-top-color: #142a4c;
+      animation: penguin-spin 0.8s linear infinite;
+    }
+    @keyframes penguin-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        left: calc(14px + env(safe-area-inset-left, 0px));
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+      }
+      .hud h1 { font-size: 18px; }
+      .hud p { margin-top: 2px; font-size: 11px; }
+      .controls {
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        left: calc(12px + env(safe-area-inset-left, 0px));
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        max-width: none;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .controls button {
+        padding: 8px 11px;
+        min-height: 36px;
+        font-size: 12px;
+      }
+      .bottom-bar {
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+        max-width: 420px;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .bottom-bar button {
+        padding: 8px 11px;
+        min-height: 38px;
+        font-size: 12px;
+        flex: 0 1 auto;
+      }
+      #bubble {
+        font-size: 24px;
+        padding: 6px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status" aria-live="polite">
+    <span class="loading-dot" aria-hidden="true"></span>
+    <span id="loading-text">正在加载 3D 凑企鹅…</span>
+  </div>
+  <div class="hud">
+    <h1>凑企鹅（hey?）</h1>
+    <p>拖动旋转 · 滚轮缩放 · 点击企鹅弹出 hey?</p>
+  </div>
+  <div class="controls">
+    <button id="btn-idle" aria-pressed="true">idle 歪头</button>
+    <button id="btn-waddle" aria-pressed="false">waddle 小跑</button>
+    <button id="btn-katana" aria-pressed="true">太刀挂点</button>
+    <button id="btn-glasses" aria-pressed="false">墨镜挂点</button>
+  </div>
+  <div class="bottom-bar">
+    <button id="v-front">正面</button>
+    <button id="v-side">侧面</button>
+    <button id="v-back">背面</button>
+    <button id="v-hey">触发 hey?</button>
+  </div>
+  <div id="bubble">hey?</div>
+  <script type="module" src="./penguin-preview.js"></script>
+</body>
+</html>
