@@ -16,7 +16,8 @@ export type PreviewKind =
   | 'game-deck'
   | 'lab-nodes'
   | 'skill-cards'
-  | 'monolith-stack';
+  | 'monolith-stack'
+  | 'minato-penguin';
 
 export interface ProjectLaunch {
   mode: 'internal' | 'iframe' | 'external';
@@ -199,6 +200,33 @@ export const projects: ProjectItem[] = [
     highlights: [
       '覆盖 AI Agent 协作、多模型 API、VPS 自动化、网站开发与视频自动剪辑等方向。',
       '坚持区分「已验证 / 进行中 / 待整理」，包含公开脱敏脚本与阶段性实验记录。',
+    ],
+  },
+  {
+    slug: 'minato-penguin',
+    title: '凑企鹅 hey? · 3D 雪地预览',
+    subtitle: 'Three.js · GLB 角色挂点与动画',
+    description:
+      '独立运行的 Three.js 3D 凑企鹅雪地互动展示页：支持 idle 歪头与 waddle 小跑切换、太刀与墨镜挂点、正侧背视角与点击弹出 hey?。',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['Web 3D', 'Three.js', 'GLB 模型'],
+    preview: {
+      kind: 'minato-penguin',
+      image: '/images/covers/minato-penguin-cover.jpg',
+      alt: '凑企鹅 hey? 3D 雪地预览封面',
+    },
+    launch: {
+      mode: 'iframe',
+      url: '/penguin/',
+      ctaLabel: '进入预览',
+      runtimeNote:
+        '独立静态 3D 预览页（/penguin/）：支持拖动旋转、滚轮/双指缩放与点击企鹅触发 hey?，可点击右上角新窗口全屏打开。',
+    },
+    updatedAt: '2026-12',
+    highlights: [
+      '自包含 GLB 骨骼动画与三点雪地布光，支持 idle 歪头、waddle 小跑、太刀与墨镜挂点实时切换。',
+      '纯相对路径独立部署于 /penguin/，完整适配桌面鼠标与手机触控操作，零外部 CDN 依赖。',
     ],
   },
   {

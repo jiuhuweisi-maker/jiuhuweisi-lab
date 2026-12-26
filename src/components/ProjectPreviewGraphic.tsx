@@ -38,11 +38,14 @@ export function ProjectPreviewGraphic({
 
   if (image) {
     const isTavern = kind === 'tavern-grid';
+    const isPenguin = kind === 'minato-penguin';
     return (
       <div
         ref={ref}
         data-anim-active={isActive ? 'true' : 'false'}
-        className="relative h-full w-full overflow-hidden bg-[#1a1822]"
+        className={`relative h-full w-full overflow-hidden ${
+          isPenguin ? 'bg-[#cfe8f8]' : 'bg-[#1a1822]'
+        }`}
       >
         <img
           src={image}

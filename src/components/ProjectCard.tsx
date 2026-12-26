@@ -69,6 +69,15 @@ const PROJECT_ACCENT: Record<string, AccentConfig> = {
     ctaClass: 'bg-[#166534] text-white hover:bg-[#14532d]',
     borderHoverClass: 'hover:border-emerald-400/80 focus-within:border-emerald-400/80',
   },
+  // 凑企鹅 雪地冰蓝
+  'minato-penguin': {
+    labelText: 'text-[#0369a1]',
+    badgeClass: 'border-sky-200 bg-sky-50 text-[#075985]',
+    dotClass: 'bg-[#0284c7]',
+    ctaClass: 'bg-[#142a4c] text-white hover:bg-[#0f213d]',
+    borderHoverClass: 'hover:border-sky-300/80 focus-within:border-sky-300/80',
+    metaBadge: '独立 3D 预览 · /penguin/',
+  },
   // 静物叠塔 棚拍石板灰
   'monolith-stack': {
     labelText: 'text-[#334155]',

@@ -79,6 +79,7 @@ const BENTO_ORDER = [
   'bistros-tavern',
   'pukey-auto-drink',
   'stock-sim-game',
+  'minato-penguin',
   'monolith-stack',
   'ai-automation-lab',
   'web-frontend-design',
@@ -88,9 +89,10 @@ const BENTO_ORDER = [
 const BENTO_SPAN_CLASS: Record<string, string> = {
   'bistros-tavern': 'lg:col-span-4',
   'pukey-auto-drink': 'lg:col-span-2',
-  'stock-sim-game': 'lg:col-span-2',
-  'monolith-stack': 'lg:col-span-2',
-  'ai-automation-lab': 'lg:col-span-2',
+  'stock-sim-game': 'lg:col-span-3',
+  'minato-penguin': 'lg:col-span-3',
+  'monolith-stack': 'lg:col-span-3',
+  'ai-automation-lab': 'lg:col-span-3',
   'web-frontend-design': 'lg:col-span-2',
   'stock-price-reveal': 'lg:col-span-4',
 };
