@@ -55,7 +55,7 @@ export function ProjectPreviewGraphic({
           onLoad={() => setImgLoaded(true)}
           className={`h-full w-full object-cover object-center transition-[opacity,transform] duration-300 ease-out ${
             isTavern ? 'pixel-art-crisp cover-tavern-img' : ''
-          } ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+          } ${isPenguin ? 'cover-penguin-img' : ''} ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
         />
         {isTavern && (
           <>
@@ -69,6 +69,22 @@ export function ProjectPreviewGraphic({
               aria-hidden="true"
               className="cover-tavern-moon pointer-events-none absolute inset-0"
             />
+          </>
+        )}
+        {isPenguin && (
+          <>
+            {/* 凑企鹅漫画 hey? 气泡预览动画 */}
+            <span
+              aria-hidden="true"
+              className="cover-penguin-bubble pointer-events-none"
+            >
+              hey?
+            </span>
+            {/* 轻量雪花点缀 */}
+            <span aria-hidden="true" className="cover-penguin-snow cover-penguin-snow-1 pointer-events-none" />
+            <span aria-hidden="true" className="cover-penguin-snow cover-penguin-snow-2 pointer-events-none" />
+            <span aria-hidden="true" className="cover-penguin-snow cover-penguin-snow-3 cover-penguin-snow-sec pointer-events-none" />
+            <span aria-hidden="true" className="cover-penguin-snow cover-penguin-snow-4 cover-penguin-snow-sec pointer-events-none" />
           </>
         )}
       </div>

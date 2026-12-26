@@ -166,9 +166,74 @@ let bubbleTimer = null
 const bubbleEl = document.getElementById('bubble')
 const anchorVec = new THREE.Vector3()
 
+// 轻量 hey? 音效播放（纯相对路径，支持连点与静音降级）
+const heyAudioUrl = new URL('./hey.mp3', import.meta.url).href
+const audioState = { loaded: false, decoded: false, playCount: 0 }
+window.__PREVIEW_AUDIO__ = audioState
+let audioCtx = null
+let audioRawBytes = null
+let audioBuffer = null
+let audioLoadPromise = null
+
+function fetchHeyAudio() {
+  if (audioLoadPromise) return audioLoadPromise
+  audioLoadPromise = fetch(heyAudioUrl)
+    .then(res => (res.ok ? res.arrayBuffer() : null))
+    .then(buf => {
+      if (!buf) return null
+      audioRawBytes = buf
+      audioState.loaded = true
+      return buf
+    })
+    .catch(() => null)
+  return audioLoadPromise
+}
+
+// 预加载，避免第一次点击延迟
+fetchHeyAudio()
+
+function fallbackPlayHeyAudio() {
+  try {
+    const a = new Audio(heyAudioUrl)
+    a.volume = 0.9
+    a.play().catch(() => {})
+  } catch {}
+}
+
+async function playHeySound() {
+  audioState.playCount += 1
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) {
+      fallbackPlayHeyAudio()
+      return
+    }
+    if (!audioCtx) audioCtx = new AudioCtx()
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {})
+    }
+    if (!audioBuffer) {
+      const bytes = audioRawBytes || (await fetchHeyAudio())
+      if (!bytes) {
+        fallbackPlayHeyAudio()
+        return
+      }
+      audioBuffer = await audioCtx.decodeAudioData(bytes.slice(0))
+      audioState.decoded = true
+    }
+    const src = audioCtx.createBufferSource()
+    src.buffer = audioBuffer
+    src.connect(audioCtx.destination)
+    src.start(0)
+  } catch {
+    fallbackPlayHeyAudio()
+  }
+}
+
 function playHey() {
   bounceT = 1.0
   bubbleEl.classList.add('show')
+  playHeySound()
   clearTimeout(bubbleTimer)
   bubbleTimer = setTimeout(() => bubbleEl.classList.remove('show'), 1400)
 }

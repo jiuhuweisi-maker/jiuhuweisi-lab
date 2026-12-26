@@ -1305,6 +1305,125 @@ input[type="search"]::-webkit-search-decoration {
   animation: monolith-cover-slide 3.6s ease-in-out infinite;
 }
 
+/* 7. 凑企鹅（Minato Penguin）：周期性 Q 弹 + 漫画 hey? 气泡弹出 + 轻飘雪 */
+@keyframes penguin-cover-bounce {
+  0%, 18%, 46%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  24% {
+    transform: translate3d(0, -5px, 0) scale(1.025, 0.985);
+  }
+  31% {
+    transform: translate3d(0, 1px, 0) scale(0.99, 1.015);
+  }
+  38% {
+    transform: translate3d(0, -2px, 0) scale(1.008, 0.996);
+  }
+}
+
+@keyframes penguin-cover-bubble {
+  0%, 16% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.5);
+  }
+  24% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px) scale(1.07);
+  }
+  29%, 64% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  74%, 100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px) scale(0.72);
+  }
+}
+
+@keyframes penguin-cover-snow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  20%, 80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10px, 84px, 0);
+  }
+}
+
+.cover-penguin-img {
+  transform-origin: 50% 82%;
+  animation: penguin-cover-bounce 3.4s cubic-bezier(0.22, 1.2, 0.36, 1) infinite;
+}
+
+.cover-penguin-bubble {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  z-index: 6;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 2px solid #12151f;
+  background: #ffffff;
+  color: #12151f;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(14, 34, 66, 0.18);
+  white-space: nowrap;
+  animation: penguin-cover-bubble 3.4s cubic-bezier(0.22, 1.35, 0.36, 1) infinite;
+}
+
+.cover-penguin-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: #12151f;
+  border-bottom: 0;
+}
+
+.cover-penguin-bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  z-index: 1;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #ffffff;
+  border-bottom: 0;
+}
+
+.cover-penguin-snow {
+  position: absolute;
+  z-index: 4;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  animation: penguin-cover-snow 4.8s linear infinite;
+}
+
+.cover-penguin-snow-1 { left: 16%; top: 8%; animation-delay: 0s; }
+.cover-penguin-snow-2 { left: 78%; top: 14%; width: 4px; height: 4px; animation-delay: 1.4s; }
+.cover-penguin-snow-3 { left: 28%; top: 22%; width: 4px; height: 4px; animation-delay: 2.5s; }
+.cover-penguin-snow-4 { left: 66%; top: 4%; width: 6px; height: 6px; animation-delay: 3.3s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .cover-penguin-img,
+  .group:hover .cover-penguin-bubble {
+    animation-duration: 2s;
+  }
+}
+
 /* 统一离屏暂停 */
 [data-anim-active="false"] .cover-tavern-lantern,
 [data-anim-active="false"] .cover-tavern-moon,
@@ -1317,14 +1436,18 @@ input[type="search"]::-webkit-search-decoration {
 [data-anim-active="false"] .cover-ai-packet,
 [data-anim-active="false"] .cover-ai-node-ring,
 [data-anim-active="false"] .cover-skills-row,
-[data-anim-active="false"] .cover-monolith-slide {
+[data-anim-active="false"] .cover-monolith-slide,
+[data-anim-active="false"] .cover-penguin-img,
+[data-anim-active="false"] .cover-penguin-bubble,
+[data-anim-active="false"] .cover-penguin-snow {
   animation-play-state: paused !important;
 }
 
 /* 窄屏减量：隐藏次要气泡与次要数据包粒子，保证移动端流畅 */
 @media (max-width: 767px) {
   .cover-pukey-bubble-sec,
-  .cover-ai-packet-sec {
+  .cover-ai-packet-sec,
+  .cover-penguin-snow-sec {
     display: none;
   }
 }
