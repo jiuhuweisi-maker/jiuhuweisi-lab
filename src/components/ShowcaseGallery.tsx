@@ -8,7 +8,6 @@ import {
   getFeaturedProjects,
   type ProjectItem,
 } from '../data/projects';
-import { loadSampleStock } from '../games/stock-price-reveal/stockApi';
 import { FeaturedStage3D } from './showcase/FeaturedStage3D';
 import { ThemeTransitionBand } from './showcase/ThemeTransitionBand';
 import { TavernPixelPreview } from './showcase/TavernPixelPreview';
@@ -151,10 +150,6 @@ export function ShowcaseGallery() {
 
   const revealHeading = useCallback(() => {
     setHeadingRevealed(true);
-  }, []);
-
-  useEffect(() => {
-    loadSampleStock('1.600519').catch(() => {});
   }, []);
 
   const activateChapter = useCallback((slug: string) => {

@@ -43,6 +43,8 @@ export function TavernPixelPreview({
     <div className="relative h-full w-full overflow-hidden bg-[#191622]">
       <img
         src="/images/covers/bistros-tavern-hero.webp"
+        srcSet="/images/covers/bistros-tavern-800.webp 800w, /images/covers/bistros-tavern-hero.webp 1600w"
+        sizes="(max-width: 640px) 100vw, 960px"
         alt="Bistro's Tavern 像素风个人小酒馆主页"
         loading="eager"
         decoding="async"

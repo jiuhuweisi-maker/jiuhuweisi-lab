@@ -9,7 +9,6 @@ import { StockSimMotionCover } from '../covers/StockSimMotionCover';
 import { StockRevealSvgPreview } from '../showcase/StockRevealSvgPreview';
 import { StageBorderBeam } from '../ui/StageBorderBeam';
 import { SlidingNumber } from '../motion/SlidingNumber';
-import { loadSampleStock } from '../../games/stock-price-reveal/stockApi';
 
 const ROTATION_MS = 8000;
 const MANUAL_HOLD_MS = 12000;
@@ -121,10 +120,6 @@ export function HeroMosaicStage({ inViewport }: HeroMosaicStageProps) {
   const tiltTargetRef = useRef({ rx: 0, ry: 0, nx: 0, ny: 0, gx: 50, gy: 50, glow: 0 });
   const tiltCurrentRef = useRef({ rx: 0, ry: 0, nx: 0, ny: 0, gx: 50, gy: 50, glow: 0 });
   const tiltRafRef = useRef<number>(0);
-
-  useEffect(() => {
-    loadSampleStock('1.600519').catch(() => {});
-  }, []);
 
   // 同步当前主图主题到 body[data-hero]，驱动全站近白光雾柔光色平滑过渡
   useEffect(() => {
@@ -363,6 +358,8 @@ export function HeroMosaicStage({ inViewport }: HeroMosaicStageProps) {
         <div className="hero-arrive-warm relative h-full w-full overflow-hidden bg-[#1a1822]">
           <img
             src="/images/covers/bistros-tavern-hero.webp"
+            srcSet="/images/covers/bistros-tavern-800.webp 800w, /images/covers/bistros-tavern-hero.webp 1600w"
+            sizes="(max-width: 640px) 100vw, 960px"
             alt="Bistro's Tavern pixel art homepage"
             loading="eager"
             decoding="async"

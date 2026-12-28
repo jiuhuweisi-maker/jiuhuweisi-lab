@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useViewportActive } from '../../hooks/useViewportActive';
 import { usePerfTier } from '../../hooks/usePerfTier';
-import { loadSampleStock } from './stockApi';
+import { loadPreviewStock } from './stockApi';
 import type { StockData, VideoRatio } from './types';
 
 export interface MiniStockReadout {
@@ -70,7 +70,7 @@ export function MiniStockPreview({
 
   useEffect(() => {
     let active = true;
-    loadSampleStock(stockId)
+    loadPreviewStock(stockId)
       .then((data) => {
         if (active) {
           elapsedRef.current = 0;

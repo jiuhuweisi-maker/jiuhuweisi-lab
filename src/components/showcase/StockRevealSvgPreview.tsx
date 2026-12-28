@@ -1,7 +1,7 @@
 import { useReducedMotionPref } from '../../hooks/useReducedMotionPref';
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { loadSampleStock } from '../../games/stock-price-reveal/stockApi';
+import { loadPreviewStock } from '../../games/stock-price-reveal/stockApi';
 import type { StockData } from '../../games/stock-price-reveal/types';
 
 interface StockRevealSvgPreviewProps {
@@ -39,7 +39,7 @@ export function StockRevealSvgPreview({
 
   useEffect(() => {
     let active = true;
-    loadSampleStock(stockId)
+    loadPreviewStock(stockId)
       .then((data) => {
         if (active) setStock(data);
       })

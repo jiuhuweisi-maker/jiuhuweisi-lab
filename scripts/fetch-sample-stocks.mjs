@@ -5,6 +5,7 @@
  *
  * 运行：node scripts/fetch-sample-stocks.mjs
  */
+import { sampleReturn, previewSample } from './sample-utils.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -137,9 +138,11 @@ async function main() {
       }
       const filename = `${sample.id}.json`;
       await writeFile(join(outDir, filename), JSON.stringify(data), 'utf-8');
+      if (data.id === '1.600519') {
+        await writeFile(join(outDir, '1.600519.preview.json'), JSON.stringify(previewSample(data)));
+      }
       const first = data.rows[0];
       const last = data.rows[data.rows.length - 1];
-      const returnPct = first[2] > 0 ? ((last[2] - first[2]) / first[2]) * 100 : 0;
       index.push({
         id: data.id,
         code: data.code,
@@ -151,7 +154,7 @@ async function main() {
         endDate: last[0],
         count: data.rows.length,
         lastClose: last[2],
-        returnPct: Number(returnPct.toFixed(1)),
+        returnPct: sampleReturn(first[2], last[2]),
       });
       console.log(`OK ${sample.id} (${sample.name}): ${data.rows.length} rows [${first[0]} -> ${last[0]}] via ${data.source}`);
     } catch (err) {

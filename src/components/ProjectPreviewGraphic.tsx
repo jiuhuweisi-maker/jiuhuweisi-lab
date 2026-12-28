@@ -49,6 +49,8 @@ export function ProjectPreviewGraphic({
       >
         <img
           src={image}
+          srcSet={isTavern ? "/images/covers/bistros-tavern-800.webp 800w, /images/covers/bistros-tavern-hero.webp 1600w" : undefined}
+          sizes="(max-width: 640px) 100vw, 960px"
           alt={alt || title}
           loading="lazy"
           decoding="async"

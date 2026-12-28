@@ -116,7 +116,7 @@ export function Navbar() {
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#1d1e26] text-white transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
             <Layers className="h-3.5 w-3.5" />
           </span>
-          <span className="sm:hidden">Jiuhuweisi</span>
+          <span className="sr-only min-[450px]:not-sr-only sm:hidden">Jiuhuweisi</span>
           <span className="hidden sm:inline">Jiuhuweisi Lab</span>
         </Link>
 
@@ -134,7 +134,7 @@ export function Navbar() {
               <Link
                 key={item.id}
                 to={item.to}
-                className="btn-interactive relative inline-flex min-h-[32px] shrink-0 items-center rounded-full px-2.5 text-[12.5px] font-medium whitespace-nowrap sm:min-h-[34px] sm:px-3.5 sm:text-[13px]"
+                className="btn-interactive relative inline-flex min-h-[40px] max-[449px]:px-1.5 shrink-0 items-center rounded-full px-2.5 text-[12.5px] font-medium whitespace-nowrap sm:min-h-[34px] sm:px-3.5 sm:text-[13px]"
                 style={{ color: isActive ? 'var(--page-fg)' : 'var(--page-muted)' }}
               >
                 {isActive && (
@@ -164,11 +164,11 @@ export function Navbar() {
             href="https://github.com/jiuhuweisi-maker"
             target="_blank"
             rel="noreferrer"
-            className="btn-interactive inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-medium hover:opacity-80 whitespace-nowrap sm:min-h-[34px] sm:px-3 sm:text-[13px]"
+            className="btn-interactive inline-flex min-h-[40px] max-[449px]:px-1.5 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-medium hover:opacity-80 whitespace-nowrap sm:min-h-[34px] sm:px-3 sm:text-[13px]"
             style={{ color: 'var(--page-muted)' }}
           >
             <span>GitHub</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="hidden h-3.5 w-3.5 min-[450px]:inline" />
           </a>
         </nav>
       </div>

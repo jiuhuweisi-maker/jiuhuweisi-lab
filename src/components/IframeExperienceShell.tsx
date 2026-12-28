@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ExternalLink, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
 
 interface IframeExperienceShellProps {
@@ -28,7 +28,7 @@ export function IframeExperienceShell({
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const isLocalEmbed = url.startsWith('/');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setStatus('loading');
     setAutoHeight(null);
     const timer = window.setTimeout(() => {
@@ -37,11 +37,12 @@ export function IframeExperienceShell({
     return () => window.clearTimeout(timer);
   }, [reloadKey, url]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isLocalEmbed || typeof window === 'undefined') return;
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin) return;
+      if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       const data = e.data as { type?: string; height?: number } | null;
+      if (data?.type === 'ssg:ready') setStatus('loaded');
       if (data?.type === 'ssg:resize' && typeof data.height === 'number' && data.height > 300) {
         const clamped = Math.min(3600, Math.ceil(data.height));
         setAutoHeight((prev) =>
@@ -103,7 +104,7 @@ export function IframeExperienceShell({
   };
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" data-embed-status={status}>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-white/92 px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur-xs">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[13px] font-medium text-[#1d1e26]">
@@ -157,7 +158,7 @@ export function IframeExperienceShell({
           <div className="absolute inset-x-4 top-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-50/95 px-4 py-3 text-[13px] text-amber-900 shadow-sm backdrop-blur">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>页面加载时间较长，可能被目标站点限制嵌入或当前网络受阻。</span>
+              <span>{isLocalEmbed ? '游戏尚未启动，请检查网络或重试。' : '页面加载时间较长，可能被目标站点限制嵌入或当前网络受阻。'}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -182,10 +183,10 @@ export function IframeExperienceShell({
 
         <iframe
           ref={iframeRef}
-          key={reloadKey}
+          key={url + reloadKey}
           src={url}
           title={title}
-          onLoad={() => setStatus('loaded')}
+          onLoad={isLocalEmbed ? undefined : () => setStatus('loaded')}
           scrolling={isLocalEmbed && autoHeight !== null ? 'no' : undefined}
           style={
             isLocalEmbed && autoHeight !== null

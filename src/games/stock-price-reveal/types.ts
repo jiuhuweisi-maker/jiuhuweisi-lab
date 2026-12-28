@@ -36,7 +36,8 @@ export interface StockSampleSummary {
   endDate: string;
   count: number;
   lastClose: number;
-  returnPct: number;
+  /** 起点收盘价非正时无法计算收益率。 */
+  returnPct: number | null;
 }
 
 export type VideoRatio = '9:16' | '16:9' | '1:1';

@@ -25,6 +25,10 @@ export async function loadSampleIndex(): Promise<StockSampleSummary[]> {
   return indexInFlight;
 }
 
+export function loadPreviewStock(id: string) {
+  return loadSampleStock(id === '1.600519' ? '1.600519.preview' : id);
+}
+
 export async function loadSampleStock(id: string): Promise<StockData> {
   const cached = sampleCache.get(id);
   if (cached) return cached;

@@ -10,7 +10,7 @@
     "endDate": "2026-12-22",
     "count": 3840,
     "lastClose": 1530,
-    "returnPct": 0
+    "returnPct": null
   },
   {
     "id": "116.00700",
@@ -23,7 +23,7 @@
     "endDate": "2026-12-22",
     "count": 3840,
     "lastClose": 344.6,
-    "returnPct": 0
+    "returnPct": null
   },
   {
     "id": "0.300750",
@@ -36,7 +36,7 @@
     "endDate": "2026-12-22",
     "count": 2072,
     "lastClose": 207.76,
-    "returnPct": 0
+    "returnPct": null
   },
   {
     "id": "105.AAPL",
