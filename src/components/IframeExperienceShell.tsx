@@ -23,21 +23,39 @@ type FullscreenEl = HTMLElement & {
 
 type FullscreenDoc = Document & {
   webkitFullscreenElement?: Element | null;
+  webkitCurrentFullScreenElement?: Element | null;
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 
 function getNativeFullscreenEl(): Element | null {
   if (typeof document === 'undefined') return null;
   const doc = document as FullscreenDoc;
-  return doc.fullscreenElement || doc.webkitFullscreenElement || null;
+  return (
+    doc.fullscreenElement ||
+    doc.webkitFullscreenElement ||
+    doc.webkitCurrentFullScreenElement ||
+    null
+  );
+}
+
+function readViewportSize() {
+  if (typeof window === 'undefined') return { w: 1280, h: 720, top: 0, left: 0 };
+  const vv = window.visualViewport;
+  const w = Math.round(vv?.width ?? window.innerWidth);
+  const h = Math.round(vv?.height ?? window.innerHeight);
+  const top = Math.round(vv?.offsetTop ?? 0);
+  const left = Math.round(vv?.offsetLeft ?? 0);
+  return { w: Math.max(1, w), h: Math.max(1, h), top, left };
 }
 
 /**
- * 通用 iframe 站内嵌入壳层：
- * - 支持一键「全屏横屏畅玩」：优先对壳容器触发浏览器原生全屏 + screen.orientation.lock('landscape')；
- *   若手机浏览器（如 iOS Safari / 微信 / 部分国产浏览器）不支持原生全屏或锁横屏，则原地进入沉浸式全屏覆层，
- *   并在竖屏状态下自动旋转 90° 强制横屏游玩，绝不擅自跳新标签页。
- * - 支持与内部游戏（如 NEON RAIN 的 #full 按钮）通过 postMessage 双向同步全屏状态。
+ * 通用 iframe 站内嵌入壳层（完整兼容 Android Chrome / macOS & iPadOS Safari / iPhone Safari）：
+ * - 点击「全屏畅玩」时，在同步用户手势栈内优先直接触发原生 Fullscreen API（兼容标准与 webkitRequestFullscreen），
+ *   绝不在调用前提前改 DOM 或走异步 postMessage 破坏 Safari 手势链。
+ * - 原生全屏生效后自动尝试 screen.orientation.lock('landscape')。
+ * - 在不支持 Element Fullscreen API 的环境（典型如 iPhone Safari / 微信内置浏览器），
+ *   自动降级为当前页沉浸式全屏覆层（使用 visualViewport 精确像素尺寸 + 隐藏导航栏，绝不跳新页），
+ *   并在竖屏时提供一键「横屏旋转 / 竖屏」切换，避免 iOS Safari 强旋 iframe 导致触控或渲染异常。
  */
 export function IframeExperienceShell({
   title,
@@ -49,17 +67,17 @@ export function IframeExperienceShell({
   const [reloadKey, setReloadKey] = useState(0);
   const [status, setStatus] = useState<'loading' | 'loaded' | 'timeout'>('loading');
   const [autoHeight, setAutoHeight] = useState<number | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [preferLandscape, setPreferLandscape] = useState(true);
-  const [isPortraitVp, setIsPortraitVp] = useState(() =>
-    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
-  );
+  const [nativeFsActive, setNativeFsActive] = useState(false);
+  const [immersiveActive, setImmersiveActive] = useState(false);
+  const [rotateLandscape, setRotateLandscape] = useState(false);
+  const [vp, setVp] = useState(readViewportSize);
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const nativeFsEnteredRef = useRef(false);
   const isStockSim = url.includes('stock-sim-game');
   const isLocalGame = url.startsWith('/');
+  const isFullscreen = nativeFsActive || immersiveActive;
+  const isPortraitVp = vp.h > vp.w;
 
   const notifyChildFsState = useCallback((active: boolean) => {
     try {
@@ -72,49 +90,7 @@ export function IframeExperienceShell({
     }
   }, []);
 
-  const exitFullscreen = useCallback(async () => {
-    nativeFsEnteredRef.current = false;
-    setIsFullscreen(false);
-    try {
-      (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.();
-    } catch {
-      // Ignore unsupported unlock
-    }
-    try {
-      const doc = document as FullscreenDoc;
-      if (doc.fullscreenElement && doc.exitFullscreen) {
-        await doc.exitFullscreen();
-      } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
-        await doc.webkitExitFullscreen();
-      }
-    } catch {
-      // Ignore exit failure
-    }
-    notifyChildFsState(false);
-  }, [notifyChildFsState]);
-
-  const enterFullscreen = useCallback(async () => {
-    // 立即切入原地沉浸全屏，绝不回退 window.open 新开网页
-    setPreferLandscape(true);
-    setIsFullscreen(true);
-    notifyChildFsState(true);
-
-    const shellEl = shellRef.current as FullscreenEl | null;
-    if (shellEl) {
-      try {
-        if (shellEl.requestFullscreen) {
-          await shellEl.requestFullscreen();
-          nativeFsEnteredRef.current = Boolean(getNativeFullscreenEl());
-        } else if (shellEl.webkitRequestFullscreen) {
-          await shellEl.webkitRequestFullscreen();
-          nativeFsEnteredRef.current = Boolean(getNativeFullscreenEl());
-        }
-      } catch {
-        nativeFsEnteredRef.current = false;
-      }
-    }
-
-    // 移动端进入全屏后主动申请锁定系统横屏
+  const tryLockLandscape = useCallback(async () => {
     try {
       const isTouchDevice =
         window.matchMedia?.('(pointer: coarse)').matches ||
@@ -126,56 +102,211 @@ export function IframeExperienceShell({
         await orientation.lock('landscape');
       }
     } catch {
-      // 若系统不支持或拒绝锁横屏，将自动由 CSS 90° 强制横屏覆层无缝兜底
+      // iOS / 桌面等不支持锁横屏时静默忽略
     }
+  }, []);
 
-    setIsPortraitVp(window.innerHeight > window.innerWidth);
+  const unlockLandscape = useCallback(() => {
+    try {
+      (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.();
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const activateImmersiveFallback = useCallback(() => {
+    setImmersiveActive(true);
+    setRotateLandscape(false);
+    setVp(readViewportSize());
+    try {
+      window.scrollTo(0, 1);
+    } catch {
+      // Ignore
+    }
     notifyChildFsState(true);
   }, [notifyChildFsState]);
+
+  const exitFullscreen = useCallback(async () => {
+    setImmersiveActive(false);
+    setRotateLandscape(false);
+    unlockLandscape();
+    try {
+      const doc = document as FullscreenDoc;
+      if (doc.fullscreenElement && doc.exitFullscreen) {
+        await doc.exitFullscreen();
+      } else if (
+        (doc.webkitFullscreenElement || doc.webkitCurrentFullScreenElement) &&
+        doc.webkitExitFullscreen
+      ) {
+        await doc.webkitExitFullscreen();
+      }
+    } catch {
+      // Ignore exit failure
+    }
+    setNativeFsActive(Boolean(getNativeFullscreenEl()));
+    notifyChildFsState(false);
+  }, [notifyChildFsState, unlockLandscape]);
+
+  const enterFullscreen = useCallback(() => {
+    const shellEl = shellRef.current as FullscreenEl | null;
+    const iframeEl = iframeRef.current as FullscreenEl | null;
+
+    // 1. 严格在同步用户点击手势栈内优先尝试原生 Fullscreen API（兼容 Safari / Chrome / Firefox）
+    // 优先对壳容器全屏，其次对 iframe 全屏；绝不在调用前先做重排/状态切换干扰 WebKit 手势判定
+    const tryNative = (el: FullscreenEl | null): 'promise' | 'webkit' | 'none' => {
+      if (!el) return 'none';
+      if (typeof el.requestFullscreen === 'function') {
+        try {
+          const ret = el.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
+          if (ret && typeof ret.then === 'function') {
+            ret
+              .then(() => {
+                setNativeFsActive(true);
+                setImmersiveActive(false);
+                void tryLockLandscape();
+                notifyChildFsState(true);
+              })
+              .catch(() => {
+                // 部分浏览器不接受 navigationUI 参数，重试无参版本，再失败则平滑切入原地沉浸全屏
+                try {
+                  const retry = el.requestFullscreen();
+                  if (retry && typeof retry.then === 'function') {
+                    retry
+                      .then(() => {
+                        setNativeFsActive(true);
+                        setImmersiveActive(false);
+                        void tryLockLandscape();
+                        notifyChildFsState(true);
+                      })
+                      .catch(() => activateImmersiveFallback());
+                  } else {
+                    activateImmersiveFallback();
+                  }
+                } catch {
+                  activateImmersiveFallback();
+                }
+              });
+            return 'promise';
+          }
+          return 'webkit';
+        } catch {
+          try {
+            const retry = el.requestFullscreen();
+            if (retry && typeof retry.then === 'function') {
+              retry
+                .then(() => {
+                  setNativeFsActive(true);
+                  setImmersiveActive(false);
+                  void tryLockLandscape();
+                  notifyChildFsState(true);
+                })
+                .catch(() => activateImmersiveFallback());
+              return 'promise';
+            }
+          } catch {
+            // Fall through to webkitRequestFullscreen
+          }
+        }
+      }
+      if (typeof el.webkitRequestFullscreen === 'function') {
+        try {
+          el.webkitRequestFullscreen();
+          return 'webkit';
+        } catch {
+          return 'none';
+        }
+      }
+      return 'none';
+    };
+
+    const shellRes = tryNative(shellEl);
+    if (shellRes === 'promise') return;
+    if (shellRes === 'webkit') {
+      // Safari 的 webkitRequestFullscreen 为 void 异步生效，短暂检查若未进入原生全屏则平滑降级沉浸全屏
+      window.setTimeout(() => {
+        if (getNativeFullscreenEl()) {
+          setNativeFsActive(true);
+          void tryLockLandscape();
+          notifyChildFsState(true);
+        } else {
+          activateImmersiveFallback();
+        }
+      }, 220);
+      return;
+    }
+
+    const iframeRes = tryNative(iframeEl);
+    if (iframeRes === 'promise') return;
+    if (iframeRes === 'webkit') {
+      window.setTimeout(() => {
+        if (getNativeFullscreenEl()) {
+          setNativeFsActive(true);
+          void tryLockLandscape();
+          notifyChildFsState(true);
+        } else {
+          activateImmersiveFallback();
+        }
+      }, 220);
+      return;
+    }
+
+    // 2. iPhone Safari / 微信等确实不支持原生 Element Fullscreen API 时，原地沉浸全屏（绝不跳新标签页）
+    activateImmersiveFallback();
+  }, [activateImmersiveFallback, notifyChildFsState, tryLockLandscape]);
 
   const toggleFullscreen = useCallback(() => {
     if (isFullscreen) {
       void exitFullscreen();
     } else {
-      void enterFullscreen();
+      enterFullscreen();
     }
   }, [enterFullscreen, exitFullscreen, isFullscreen]);
 
-  // 实时追踪视口横竖屏状态（含手机旋转、地址栏收起、键盘弹出）
+  // 为 iframe 补齐 webkitallowfullscreen 属性，兼容各代苹果 WebKit
+  useEffect(() => {
+    const el = iframeRef.current;
+    if (!el) return;
+    el.setAttribute('webkitallowfullscreen', 'true');
+    el.setAttribute('mozallowfullscreen', 'true');
+  }, [reloadKey, url]);
+
+  // 实时追踪 visualViewport 精确像素尺寸（iOS Safari 地址栏伸缩/转屏时零错位）
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const syncOrientation = () => {
-      const w = window.visualViewport?.width ?? window.innerWidth;
-      const h = window.visualViewport?.height ?? window.innerHeight;
-      setIsPortraitVp(h > w);
+    const syncVp = () => {
+      const next = readViewportSize();
+      setVp(next);
+      // 一旦用户真实横持手机，自动取消手动 90° 旋转，改用 100% 原生横屏铺满
+      if (next.w >= next.h) setRotateLandscape(false);
     };
-    syncOrientation();
-    window.addEventListener('resize', syncOrientation);
-    window.addEventListener('orientationchange', syncOrientation);
-    window.visualViewport?.addEventListener('resize', syncOrientation);
+    syncVp();
+    window.addEventListener('resize', syncVp);
+    window.addEventListener('orientationchange', syncVp);
+    window.visualViewport?.addEventListener('resize', syncVp);
+    window.visualViewport?.addEventListener('scroll', syncVp);
     return () => {
-      window.removeEventListener('resize', syncOrientation);
-      window.removeEventListener('orientationchange', syncOrientation);
-      window.visualViewport?.removeEventListener('resize', syncOrientation);
+      window.removeEventListener('resize', syncVp);
+      window.removeEventListener('orientationchange', syncVp);
+      window.visualViewport?.removeEventListener('resize', syncVp);
+      window.visualViewport?.removeEventListener('scroll', syncVp);
     };
   }, []);
 
-  // 监听原生全屏退出（ESC 或手机返回手势）
+  // 监听原生全屏进出事件（兼容标准与 Safari webkitfullscreenchange）
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const onFsChange = () => {
-      const activeEl = getNativeFullscreenEl();
-      if (!activeEl && nativeFsEnteredRef.current) {
-        nativeFsEnteredRef.current = false;
-        setIsFullscreen(false);
-        try {
-          (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.();
-        } catch {
-          // Ignore
-        }
-        notifyChildFsState(false);
+      const active = Boolean(getNativeFullscreenEl());
+      setNativeFsActive(active);
+      if (active) {
+        setImmersiveActive(false);
+        setRotateLandscape(false);
+        void tryLockLandscape();
+      } else {
+        unlockLandscape();
       }
-      setIsPortraitVp(window.innerHeight > window.innerWidth);
+      setVp(readViewportSize());
+      notifyChildFsState(active || immersiveActive);
     };
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
@@ -183,37 +314,33 @@ export function IframeExperienceShell({
       document.removeEventListener('fullscreenchange', onFsChange);
       document.removeEventListener('webkitfullscreenchange', onFsChange);
     };
-  }, [notifyChildFsState]);
+  }, [immersiveActive, notifyChildFsState, tryLockLandscape, unlockLandscape]);
 
-  // 沉浸全屏期间锁定父页滚动并支持 Escape 退出
+  // 沉浸全屏期间给 html 挂标记（隐藏外层导航栏避免 iOS z-index 抢层）并锁定滚动
   useEffect(() => {
-    if (!isFullscreen) return;
+    if (!immersiveActive) return;
+    const root = document.documentElement;
     const prevOverflow = document.body.style.overflow;
+    root.classList.add('nr-immersive-open');
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !getNativeFullscreenEl()) {
-        void exitFullscreen();
-      }
+      if (e.key === 'Escape') void exitFullscreen();
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      root.classList.remove('nr-immersive-open');
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [exitFullscreen, isFullscreen]);
+  }, [exitFullscreen, immersiveActive]);
 
-  // 卸载时清理全屏与方向锁定
+  // 卸载时清理方向锁定与 html 类
   useEffect(() => {
     return () => {
-      if (nativeFsEnteredRef.current || getNativeFullscreenEl()) {
-        try {
-          (screen.orientation as ScreenOrientation & { unlock?: () => void })?.unlock?.();
-        } catch {
-          // Ignore
-        }
-      }
+      document.documentElement.classList.remove('nr-immersive-open');
+      if (getNativeFullscreenEl()) unlockLandscape();
     };
-  }, []);
+  }, [unlockLandscape]);
 
   useLayoutEffect(() => {
     setStatus('loading');
@@ -224,7 +351,7 @@ export function IframeExperienceShell({
     return () => window.clearTimeout(timer);
   }, [reloadKey, url]);
 
-  // 监听同源子游戏 postMessage（ssg:ready / ssg:resize / nr:toggle-fullscreen）
+  // 监听同源子游戏 postMessage（ssg:ready / ssg:resize / nr:enter-immersive / nr:exit-immersive / nr:toggle-fullscreen）
   useEffect(() => {
     if (!isLocalGame || typeof window === 'undefined') return;
     const onMessage = (e: MessageEvent) => {
@@ -240,13 +367,17 @@ export function IframeExperienceShell({
           prev !== null && Math.abs(prev - clamped) <= 4 ? prev : clamped
         );
       }
-      if (data.type === 'nr:toggle-fullscreen') {
+      if (data.type === 'nr:enter-immersive') {
+        activateImmersiveFallback();
+      } else if (data.type === 'nr:exit-immersive') {
+        void exitFullscreen();
+      } else if (data.type === 'nr:toggle-fullscreen') {
         toggleFullscreen();
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [isLocalGame, isStockSim, toggleFullscreen]);
+  }, [activateImmersiveFallback, exitFullscreen, isLocalGame, isStockSim, toggleFullscreen]);
 
   // 向同源本地 stock-sim iframe 同步可视区偏移
   useEffect(() => {
@@ -297,8 +428,34 @@ export function IframeExperienceShell({
     setReloadKey((k) => k + 1);
   };
 
-  // 全屏态且屏幕仍为竖屏时启用 CSS 90° 强制横屏旋转，彻底解决 iOS / 竖屏锁定手机无法横屏
-  const forceRotatedLandscape = isFullscreen && isPortraitVp && preferLandscape;
+  // 仅当在沉浸覆层且竖屏状态下，用户手动开启「旋转横屏」时启用精确像素 90° 旋转
+  const forceRotatedLandscape = immersiveActive && isPortraitVp && rotateLandscape;
+
+  // 精确像素样式：解决 iOS Safari 100dvh 跳变与滚动后 visualViewport 偏移
+  const shellStyle: React.CSSProperties | undefined = immersiveActive
+    ? {
+        position: 'fixed',
+        top: `${vp.top}px`,
+        left: `${vp.left}px`,
+        width: `${vp.w}px`,
+        height: `${vp.h}px`,
+        zIndex: 9999,
+      }
+    : undefined;
+
+  const stageStyle: React.CSSProperties | undefined = forceRotatedLandscape
+    ? {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: `${vp.h}px`,
+        height: `${vp.w}px`,
+        transformOrigin: 'top left',
+        transform: `translate3d(${vp.w}px, 0, 0) rotate(90deg)`,
+      }
+    : isFullscreen
+      ? { width: '100%', height: '100%' }
+      : undefined;
 
   return (
     <section className="space-y-4" data-embed-status={status}>
@@ -330,7 +487,7 @@ export function IframeExperienceShell({
               className="btn-interactive inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#0071e3] px-4 text-[13px] font-medium text-white hover:bg-[#0077ed]"
             >
               <Maximize2 className="h-3.5 w-3.5" />
-              <span>横屏全屏畅玩</span>
+              <span>全屏畅玩</span>
             </button>
           )}
           <button
@@ -353,25 +510,22 @@ export function IframeExperienceShell({
         </div>
       </div>
 
-      {/* 游戏舞台外壳：支持原生 Fullscreen 与原地沉浸覆层（含竖屏自动 90° 强制横屏） */}
+      {/* 游戏舞台外壳：原生全屏直接全屏此元素；iPhone Safari 自动降级为精确像素沉浸覆层 */}
       <div
         ref={shellRef}
         data-shell-fullscreen={isFullscreen ? 'true' : 'false'}
+        data-shell-mode={nativeFsActive ? 'native' : immersiveActive ? 'immersive' : 'inline'}
         data-shell-rotated={forceRotatedLandscape ? 'true' : 'false'}
+        style={shellStyle}
         className={
           isFullscreen
-            ? 'iframe-shell-immersive fixed inset-0 z-[9999] overflow-hidden bg-[#070d18]'
+            ? 'iframe-shell-immersive overflow-hidden bg-[#070d18]'
             : 'relative overflow-hidden rounded-[24px] border border-black/[0.08] bg-[#f7f7f4] shadow-[var(--shadow-spotlight)]'
         }
       >
         <div
-          className={
-            forceRotatedLandscape
-              ? 'iframe-stage-rotated'
-              : isFullscreen
-                ? 'relative h-full w-full'
-                : 'relative w-full'
-          }
+          style={stageStyle}
+          className={isFullscreen ? 'relative h-full w-full' : 'relative w-full'}
         >
           {status === 'loading' && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#090e19]/96 px-6 text-center text-white">
@@ -436,21 +590,21 @@ export function IframeExperienceShell({
                   ? 'min-h-[680px]'
                   : heightClass
             }`}
-            allow="autoplay; fullscreen"
+            allow="autoplay; fullscreen; screen-wake-lock"
             allowFullScreen
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
             referrerPolicy="strict-origin-when-cross-origin"
           />
 
-          {/* 全屏沉浸态防误触极简控制胶囊（停靠顶部右上工具栏左侧安全空白区，主页/选歌/战斗全态零遮挡） */}
-          {isFullscreen && (
+          {/* 沉浸全屏覆层下的极简控制胶囊（停靠顶部右上安全区；原生全屏下游戏自带退出按钮，不额外叠字） */}
+          {immersiveActive && (
             <div className="pointer-events-auto absolute top-2 right-[148px] z-30 flex items-center gap-1.5">
               <button
                 type="button"
                 data-shell-exit-fs="true"
                 onClick={() => void exitFullscreen()}
                 aria-label="退出全屏"
-                className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-[#090e19]/75 px-2.5 text-[11px] font-medium text-slate-100 backdrop-blur-md transition hover:bg-[#090e19]/95"
+                className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-[#090e19]/78 px-2.5 text-[11px] font-medium text-slate-100 backdrop-blur-md transition hover:bg-[#090e19]/95"
               >
                 <Minimize2 className="h-3 w-3" />
                 <span>退出全屏</span>
@@ -459,12 +613,12 @@ export function IframeExperienceShell({
                 <button
                   type="button"
                   data-shell-toggle-rotate="true"
-                  onClick={() => setPreferLandscape((v) => !v)}
-                  aria-label={preferLandscape ? '切回竖屏' : '强制横屏'}
-                  className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-full border border-sky-300/30 bg-[#090e19]/75 px-2.5 text-[11px] font-medium text-sky-200 backdrop-blur-md transition hover:bg-[#090e19]/95"
+                  onClick={() => setRotateLandscape((v) => !v)}
+                  aria-label={rotateLandscape ? '切回竖屏' : '旋转横屏'}
+                  className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-full border border-sky-300/30 bg-[#090e19]/78 px-2.5 text-[11px] font-medium text-sky-200 backdrop-blur-md transition hover:bg-[#090e19]/95"
                 >
                   <RotateCw className="h-3 w-3" />
-                  <span>{preferLandscape ? '竖屏' : '横屏'}</span>
+                  <span>{rotateLandscape ? '竖屏' : '横屏'}</span>
                 </button>
               )}
             </div>
