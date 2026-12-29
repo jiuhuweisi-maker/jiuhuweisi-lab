@@ -102,8 +102,10 @@ export function Navbar() {
     return '';
   }, [location.pathname, location.hash, scrollSpyId]);
 
+  const isPlayRoute = location.pathname.startsWith('/play/');
+
   return (
-    <header className="glass-nav sticky top-0 z-40">
+    <header className={`glass-nav sticky top-0 z-40 ${isPlayRoute ? 'play-route-nav' : ''}`}>
       <a href="#main-content" className="skip-link">
         跳转到主要内容
       </a>

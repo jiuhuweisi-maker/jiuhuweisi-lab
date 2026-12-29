@@ -1804,6 +1804,9 @@ html[data-perf-tier="2"] .gemini-blob-c {
 }
 
 @media (max-height: 540px) {
+  .play-route-nav {
+    position: static !important;
+  }
   .play-page-main {
     padding-top: 12px !important;
     padding-bottom: 24px !important;
@@ -1817,6 +1820,7 @@ html[data-perf-tier="2"] .gemini-blob-c {
   .play-iframe-game {
     height: calc(100dvh - 16px);
     min-height: 240px;
+    scroll-margin-top: 8px;
   }
 }
 
