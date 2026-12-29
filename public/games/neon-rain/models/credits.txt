@@ -1,0 +1,53 @@
+仅私有非商业试玩。修改为嵌入贴图 GLB，运行时缩放、接地及程序动作。模型许可不代表角色 IP 授权。
+
+Music / Chart Audio Credit:
+* 音乐作者（司冯版）B站主页：https://space.bilibili.com/295034799
+* 仅非商业学习与试玩展示；如涉版权请联系仓库维护者处理。
+
+Model Information:
+* title:	奶蛙
+* source:	https://sketchfab.com/3d-models/7e4cabca55cf4a1cacb0aa9754c5811e
+* author:	BalancedBonobo17 (https://sketchfab.com/BalancedBonobo17)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "奶蛙" (https://sketchfab.com/3d-models/7e4cabca55cf4a1cacb0aa9754c5811e) by BalancedBonobo17 (https://sketchfab.com/BalancedBonobo17) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Model Information:
+* title:	Matina?
+* source:	https://sketchfab.com/3d-models/matina-649dfca914f343b5a8957e5ed4af9398
+* author:	Duc (https://sketchfab.com/DUCCUTE)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Matina?" (https://sketchfab.com/3d-models/matina-649dfca914f343b5a8957e5ed4af9398) by Duc (https://sketchfab.com/DUCCUTE) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+
+Model Information:
+* title:	Rocket Racoon(Textured)(Rigged)
+* source:	https://sketchfab.com/3d-models/rocket-racoontexturedrigged-c30870023979455eb0af26b5442afa35
+* author:	CAPTAAINR (https://sketchfab.com/CAPTAAINR)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Rocket Racoon(Textured)(Rigged)" (https://sketchfab.com/3d-models/rocket-racoontexturedrigged-c30870023979455eb0af26b5442afa35) by CAPTAAINR (https://sketchfab.com/CAPTAAINR) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Model Information:
+* title:	Thanos
+* source:	https://sketchfab.com/3d-models/thanos-c055f1a591634ec49996c140669f2457
+* author:	connorsturgis (https://sketchfab.com/connorsturgis)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Thanos" (https://sketchfab.com/3d-models/thanos-c055f1a591634ec49996c140669f2457) by connorsturgis (https://sketchfab.com/connorsturgis) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

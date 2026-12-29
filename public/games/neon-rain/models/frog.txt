@@ -1,0 +1,11 @@
+Model Information:
+* title:	奶蛙
+* source:	https://sketchfab.com/3d-models/7e4cabca55cf4a1cacb0aa9754c5811e
+* author:	BalancedBonobo17 (https://sketchfab.com/BalancedBonobo17)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "奶蛙" (https://sketchfab.com/3d-models/7e4cabca55cf4a1cacb0aa9754c5811e) by BalancedBonobo17 (https://sketchfab.com/BalancedBonobo17) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

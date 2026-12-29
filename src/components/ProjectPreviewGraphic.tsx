@@ -7,6 +7,7 @@ import { PukeyMotionCover } from './covers/PukeyMotionCover';
 import { StockSimMotionCover } from './covers/StockSimMotionCover';
 import { MonolithStackCover } from './covers/MonolithStackCover';
 import { AkinaDriftMotionCover } from './covers/AkinaDriftMotionCover';
+import { NeonRainMotionCover } from './covers/NeonRainMotionCover';
 
 interface ProjectPreviewGraphicProps {
   kind: PreviewKind;
@@ -119,6 +120,10 @@ export function ProjectPreviewGraphic({
 
   if (kind === 'akina-01-drift') {
     return <AkinaDriftMotionCover compact />;
+  }
+
+  if (kind === 'neon-rain') {
+    return <NeonRainMotionCover compact />;
   }
 
   return (

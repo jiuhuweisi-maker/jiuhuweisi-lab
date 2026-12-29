@@ -18,7 +18,8 @@ export type PreviewKind =
   | 'skill-cards'
   | 'monolith-stack'
   | 'minato-penguin'
-  | 'akina-01-drift';
+  | 'akina-01-drift'
+  | 'neon-rain';
 
 export interface ProjectLaunch {
   mode: 'internal' | 'iframe' | 'external';
@@ -96,6 +97,35 @@ export const STATUS_META: Record<
 };
 
 export const projects: ProjectItem[] = [
+  {
+    slug: 'neon-rain',
+    title: 'NEON RAIN · 雨夜一闪',
+    subtitle: 'Three.js · 4K 赛博雨夜音游 · 11 首曲库 · 60/120Hz',
+    description:
+      '东京雨夜四轨（D/F/J/K + 上滑重斩）3D 音乐游戏：内置 11 首曲目（含 AIZO 等双难度谱面）、5 位可切换角色、无遮挡激光灯效与 60Hz/120Hz 帧率调节，支持桌面键盘、手机横屏多指触控与一键全屏游玩。音乐作者（司冯版）：https://space.bilibili.com/295034799',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['Web 3D', 'Three.js', '4K 音游', '60/120Hz'],
+    preview: {
+      kind: 'neon-rain',
+      alt: 'NEON RAIN 雨夜一闪动态矢量封面：雨夜东京四轨音符流、D/F/J/K 判定环与两侧激光光柱',
+    },
+    launch: {
+      mode: 'iframe',
+      url: '/games/neon-rain/index.html',
+      ctaLabel: '立即试玩',
+      runtimeNote:
+        '桌面端 D/F/J/K 四轨 + 空格上滑；手机推荐横屏全屏多指游玩，设置页支持 60Hz/120Hz 与节拍校准。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/neon-rain',
+    updatedAt: '2026-12',
+    highlights: [
+      '严格 BPM 拍格量化与 4K 音游写谱语法（16 分交替交互 / 散打 / 楼梯 / 异手对称双押 / 长条另手陪打）。',
+      '内置 11 首短版曲目（简单 / 高难双档）与 5 位角色自由切换，支持本地音频自动写谱与自动观谱。',
+      '优化手机横屏 UI、无遮挡两侧激光灯、右上角 hey? 气泡与常驻全屏按钮，真机四轨触控 12/12 精准命中。',
+      '音乐作者（司冯版）B 站主页：https://space.bilibili.com/295034799（仅非商业试玩）。',
+    ],
+  },
   {
     slug: 'akina-01-drift',
     title: 'AKINA 01 · 雨夜漂移环线',

@@ -19,6 +19,15 @@ interface AccentConfig {
 }
 
 const PROJECT_ACCENT: Record<string, AccentConfig> = {
+  // NEON RAIN 雨夜冰蓝霓虹
+  'neon-rain': {
+    labelText: 'text-[#0284c7]',
+    badgeClass: 'border-sky-200 bg-sky-50 text-[#075985]',
+    dotClass: 'bg-[#0ea5e9]',
+    ctaClass: 'bg-[#0f172a] text-white hover:bg-[#1e293b]',
+    borderHoverClass: 'hover:border-sky-300/85 focus-within:border-sky-300/85',
+    metaBadge: '4K 音游 · 11 首曲库 · 60/120Hz',
+  },
   // AKINA 01 赛道朱红橙
   'akina-01-drift': {
     labelText: 'text-[#c2410c]',

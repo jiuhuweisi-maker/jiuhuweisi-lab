@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>凑企鹅 hey? · 3D 雪地预览</title>
+  <link rel="icon" href="data:," />
+  <style>*{box-sizing:border-box;margin:0;padding:0}html,body{color:#162942;background:#cfe8f8;width:100%;height:100%;font-family:Microsoft YaHei,system-ui,sans-serif;overflow:hidden}canvas{cursor:grab;width:100%;height:100%;display:block}canvas:active{cursor:grabbing}.hud{pointer-events:none;text-shadow:0 1px #ffffffbf;position:fixed;top:18px;left:20px}.hud h1{letter-spacing:.04em;color:#0f2544;font-size:22px;font-weight:900}.hud p{color:#36567c;margin-top:4px;font-size:12px}.controls{flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:380px;display:flex;position:fixed;top:18px;right:20px}.controls button{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#0f2544;cursor:pointer;background:#ffffffd1;border:1.5px solid #0f254433;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;transition:transform .12s,background .15s;box-shadow:0 4px 12px #18406e1f}.controls button:hover{background:#fff;transform:translateY(-1px)}.controls button[aria-pressed=true]{color:#fff;background:#142a4c;border-color:#142a4c}.bottom-bar{gap:8px;display:flex;position:fixed;bottom:20px;left:50%;transform:translate(-50%)}.bottom-bar button{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#0f2544;cursor:pointer;background:#fffc;border:1.5px solid #0f25442e;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700}.bottom-bar button:hover{background:#fff}#bubble{color:#12151f;letter-spacing:.02em;pointer-events:none;opacity:0;z-index:10;background:#fff;border:3px solid #12151f;border-radius:26px;padding:8px 22px;font-size:28px;font-weight:900;transition:transform .18s cubic-bezier(.22,1.4,.36,1),opacity .18s;position:fixed;top:50%;left:50%;transform:translate(-50%,-120%)scale(0);box-shadow:0 10px 24px #0e224238}#bubble:after{content:"";border:10px solid #0000;border-top-color:#12151f;border-bottom:0;position:absolute;bottom:-12px;left:50%;transform:translate(-50%)}#bubble:before{content:"";z-index:1;border:8px solid #0000;border-top-color:#fff;border-bottom:0;position:absolute;bottom:-7px;left:50%;transform:translate(-50%)}#bubble.show{opacity:1;transform:translate(-50%,-120%)scale(1)}</style>
+  <script type="module" crossorigin src="./assets/penguinPreview-_aVTq-5o.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/GLTFLoader-slRhcEvB.js">
+</head>
+<body>
+  <div class="hud">
+    <h1>凑企鹅（hey?）</h1>
+    <p>拖动旋转 · 滚轮缩放 · 点击企鹅弹出 hey?</p>
+  </div>
+  <div class="controls">
+    <button id="btn-idle" aria-pressed="true">idle 歪头</button>
+    <button id="btn-waddle" aria-pressed="false">waddle 小跑</button>
+    <button id="btn-katana" aria-pressed="true">太刀挂点</button>
+    <button id="btn-glasses" aria-pressed="false">墨镜挂点</button>
+  </div>
+  <div class="bottom-bar">
+    <button id="v-front">正面</button>
+    <button id="v-side">侧面</button>
+    <button id="v-back">背面</button>
+    <button id="v-hey">触发 hey?</button>
+  </div>
+  <div id="bubble">hey?</div>
+</body>
+</html>
