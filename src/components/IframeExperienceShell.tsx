@@ -596,9 +596,15 @@ export function IframeExperienceShell({
             referrerPolicy="strict-origin-when-cross-origin"
           />
 
-          {/* 沉浸全屏覆层下的极简控制胶囊（停靠顶部右上安全区；原生全屏下游戏自带退出按钮，不额外叠字） */}
+          {/* 沉浸全屏覆层下的极简控制胶囊：竖屏停靠游戏顶栏下方右侧空白区（top-[54px] right-3），横屏停靠顶部工具栏左侧空白区 */}
           {immersiveActive && (
-            <div className="pointer-events-auto absolute top-2 right-[148px] z-30 flex items-center gap-1.5">
+            <div
+              className={`pointer-events-auto absolute z-30 flex items-center gap-1.5 ${
+                isPortraitVp && !forceRotatedLandscape
+                  ? 'top-[54px] right-3'
+                  : 'top-2 right-[156px]'
+              }`}
+            >
               <button
                 type="button"
                 data-shell-exit-fs="true"
