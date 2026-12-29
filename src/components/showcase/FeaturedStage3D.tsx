@@ -10,6 +10,7 @@ import { PukeyDesktopPreview } from './PukeyDesktopPreview';
 import { StockRevealSvgPreview } from './StockRevealSvgPreview';
 import { StockSimPreview } from './StockSimPreview';
 import { AkinaDriftMotionCover } from '../covers/AkinaDriftMotionCover';
+import { NeonRainMotionCover } from '../covers/NeonRainMotionCover';
 
 interface FeaturedStage3DProps {
   activeProject: ProjectItem;
@@ -19,6 +20,8 @@ interface FeaturedStage3DProps {
 }
 
 const BACKDROP_BY_SLUG: Record<string, string> = {
+  'neon-rain':
+    'radial-gradient(ellipse 80% 70% at 28% 24%, rgba(56, 189, 248, 0.34), transparent 70%), radial-gradient(ellipse 68% 64% at 78% 74%, rgba(244, 63, 94, 0.28), transparent 72%), #070d18',
   'akina-01-drift':
     'radial-gradient(ellipse 80% 70% at 32% 26%, rgba(255, 102, 74, 0.34), transparent 72%), #07101c',
   'bistros-tavern':
@@ -32,6 +35,9 @@ const BACKDROP_BY_SLUG: Record<string, string> = {
 };
 
 function renderStageMedia(project: ProjectItem, shouldPlay: boolean) {
+  if (project.slug === 'neon-rain') {
+    return <NeonRainMotionCover playReveal={shouldPlay} />;
+  }
   if (project.slug === 'akina-01-drift') {
     return <AkinaDriftMotionCover playReveal={shouldPlay} />;
   }

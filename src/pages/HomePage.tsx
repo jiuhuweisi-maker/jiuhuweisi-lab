@@ -76,8 +76,9 @@ function LazyLabSection() {
 }
 
 const BENTO_ORDER = [
-  'akina-01-drift',
+  'neon-rain',
   'pukey-auto-drink',
+  'akina-01-drift',
   'bistros-tavern',
   'stock-sim-game',
   'minato-penguin',
@@ -88,15 +89,16 @@ const BENTO_ORDER = [
 ] as const;
 
 const BENTO_SPAN_CLASS: Record<string, string> = {
-  'akina-01-drift': 'lg:col-span-4',
+  'neon-rain': 'lg:col-span-4',
   'pukey-auto-drink': 'lg:col-span-2',
-  'bistros-tavern': 'lg:col-span-3',
-  'stock-sim-game': 'lg:col-span-3',
+  'akina-01-drift': 'lg:col-span-4',
+  'bistros-tavern': 'lg:col-span-2',
+  'stock-sim-game': 'lg:col-span-2',
   'minato-penguin': 'lg:col-span-2',
   'monolith-stack': 'lg:col-span-2',
   'ai-automation-lab': 'lg:col-span-2',
   'web-frontend-design': 'lg:col-span-2',
-  'stock-price-reveal': 'lg:col-span-4',
+  'stock-price-reveal': 'lg:col-span-2',
 };
 
 export function HomePage() {
@@ -180,9 +182,12 @@ export function HomePage() {
 
   const displayProjects = useMemo(() => {
     if (!isDefaultBento) return filteredProjects;
-    return BENTO_ORDER.map((slug) => filteredProjects.find((p) => p.slug === slug)).filter(
+    const ordered = BENTO_ORDER.map((slug) => filteredProjects.find((p) => p.slug === slug)).filter(
       (p): p is (typeof filteredProjects)[number] => Boolean(p)
     );
+    const orderedSlugs = new Set(ordered.map((p) => p.slug));
+    const extras = filteredProjects.filter((p) => !orderedSlugs.has(p.slug));
+    return [...ordered, ...extras];
   }, [filteredProjects, isDefaultBento]);
 
   const filterItems = useMemo(

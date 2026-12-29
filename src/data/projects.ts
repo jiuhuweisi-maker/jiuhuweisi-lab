@@ -64,6 +64,7 @@ export const WORKS_FILTER_OPTIONS: { id: WorksFilterId; label: string }[] = [
 ];
 
 export const FEATURED_SLUGS = [
+  'neon-rain',
   'akina-01-drift',
   'bistros-tavern',
   'stock-sim-game',
@@ -106,6 +107,7 @@ export const projects: ProjectItem[] = [
     domain: 'web-viz',
     status: 'playable',
     tags: ['Web 3D', 'Three.js', '4K 音游', '60/120Hz'],
+    featured: true,
     preview: {
       kind: 'neon-rain',
       alt: 'NEON RAIN 雨夜一闪动态矢量封面：雨夜东京四轨音符流、D/F/J/K 判定环与两侧激光光柱',

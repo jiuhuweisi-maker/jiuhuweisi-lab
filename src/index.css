@@ -98,6 +98,15 @@ body {
     --aurora-c 1.4s ease;
 }
 
+body[data-hero="neon"] {
+  --glow-a: rgba(56, 189, 248, 0.24);
+  --glow-b: rgba(244, 63, 94, 0.18);
+  --glow-c: rgba(129, 140, 248, 0.16);
+  --aurora-a: #38bdf8;
+  --aurora-b: #f43f5e;
+  --aurora-c: #818cf8;
+}
+
 body[data-hero="akina"] {
   --glow-a: rgba(255, 107, 82, 0.22);
   --glow-b: rgba(56, 189, 248, 0.18);
@@ -525,6 +534,18 @@ input[type="search"]::-webkit-search-decoration {
   );
 }
 
+.stage-beam-neon {
+  background: conic-gradient(
+    from var(--stage-beam-angle),
+    transparent 0deg,
+    transparent 220deg,
+    rgba(56, 189, 248, 0.52) 275deg,
+    rgba(129, 140, 248, 0.96) 320deg,
+    rgba(244, 63, 94, 0.92) 348deg,
+    transparent 360deg
+  );
+}
+
 .stage-beam-akina {
   background: conic-gradient(
     from var(--stage-beam-angle),
@@ -790,6 +811,7 @@ input[type="search"]::-webkit-search-decoration {
   animation: hero-arrive-amber-anim 0.96s cubic-bezier(0.2, 0.92, 0.24, 1.045) both;
 }
 
+.hero-arrive-neon,
 .hero-arrive-akina,
 .hero-arrive-sim {
   animation: hero-arrive-sim-anim 0.82s cubic-bezier(0.2, 0.92, 0.24, 1.045) both;
@@ -1520,7 +1542,42 @@ input[type="search"]::-webkit-search-decoration {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+/* 9. NEON RAIN 雨夜一闪：激光柱呼吸 + 判定环脉冲 + 斜落雨丝 */
+@keyframes neon-laser-breathe {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+
+@keyframes neon-chord-pulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+
+.cover-neon-laser {
+  animation: neon-laser-breathe 3.2s ease-in-out infinite;
+}
+
+.cover-neon-laser-delay {
+  animation-delay: -1.6s;
+}
+
+.cover-neon-ring {
+  animation: neon-chord-pulse 2.4s ease-in-out infinite;
+}
+
+.cover-neon-rain {
+  animation: akina-rain-fall 2.2s linear infinite;
+}
+
+.cover-neon-rain-1 { animation-delay: 0s; }
+.cover-neon-rain-2 { animation-delay: 0.55s; }
+.cover-neon-rain-3 { animation-delay: 1.1s; }
+.cover-neon-rain-4 { animation-delay: 1.65s; }
+
 /* 统一离屏暂停 */
+[data-anim-active="false"] .cover-neon-laser,
+[data-anim-active="false"] .cover-neon-ring,
+[data-anim-active="false"] .cover-neon-rain,
 [data-anim-active="false"] .cover-akina-trail,
 [data-anim-active="false"] .cover-akina-ghost,
 [data-anim-active="false"] .cover-akina-pulse,
@@ -1581,6 +1638,37 @@ html[data-perf-tier="2"] .gemini-blob-b,
 html[data-perf-tier="2"] .gemini-blob-c {
   filter: blur(36px) !important;
   opacity: 0.11 !important;
+}
+
+/* ===== 站内独立游戏 iframe 响应式视口适配（桌面大屏 / 手机竖屏 / 手机矮横屏） ===== */
+.play-iframe-game {
+  height: min(82dvh, 780px);
+  min-height: 560px;
+  touch-action: none;
+}
+
+@media (max-width: 767px) {
+  .play-iframe-game {
+    height: 74dvh;
+    min-height: 360px;
+  }
+}
+
+@media (max-height: 540px) {
+  .play-page-main {
+    padding-top: 12px !important;
+    padding-bottom: 24px !important;
+  }
+  .play-page-header {
+    margin-bottom: 10px !important;
+  }
+  .play-page-desc {
+    display: none;
+  }
+  .play-iframe-game {
+    height: calc(100dvh - 16px);
+    min-height: 240px;
+  }
 }
 
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ExternalLink, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
+import { ExternalLink, RefreshCw, AlertCircle, Loader2, Maximize2 } from 'lucide-react';
 
 interface IframeExperienceShellProps {
   title: string;
@@ -103,6 +103,25 @@ export function IframeExperienceShell({
     setReloadKey((k) => k + 1);
   };
 
+  const handleFullscreen = async () => {
+    const el = iframeRef.current as
+      | (HTMLIFrameElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    try {
+      if (el?.requestFullscreen) {
+        await el.requestFullscreen();
+        return;
+      }
+      if (el?.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        return;
+      }
+    } catch {
+      // Fallback below when browser blocks embedded fullscreen
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <section className="space-y-4" data-embed-status={status}>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.08] bg-white/92 px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur-xs">
@@ -124,7 +143,17 @@ export function IframeExperienceShell({
             <p className="zh-copy mt-1 text-[12px] text-[#585b68]">{runtimeNote}</p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {url.startsWith('/') && (
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              className="btn-interactive inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#0071e3] px-4 text-[13px] font-medium text-white hover:bg-[#0077ed]"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span>全屏畅玩</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleReload}

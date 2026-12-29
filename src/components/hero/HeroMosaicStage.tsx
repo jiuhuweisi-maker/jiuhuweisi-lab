@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-rea
 import { PukeyMotionCover } from '../covers/PukeyMotionCover';
 import { StockSimMotionCover } from '../covers/StockSimMotionCover';
 import { AkinaDriftMotionCover } from '../covers/AkinaDriftMotionCover';
+import { NeonRainMotionCover } from '../covers/NeonRainMotionCover';
 import { StockRevealSvgPreview } from '../showcase/StockRevealSvgPreview';
 import { StageBorderBeam } from '../ui/StageBorderBeam';
 import { SlidingNumber } from '../motion/SlidingNumber';
@@ -15,8 +16,8 @@ const ROTATION_MS = 8000;
 const MANUAL_HOLD_MS = 12000;
 
 interface HeroSlideItem {
-  slug: 'akina-01-drift' | 'bistros-tavern' | 'pukey-auto-drink' | 'stock-price-reveal' | 'stock-sim-game';
-  heroTheme: 'akina' | 'tavern' | 'demon' | 'stock' | 'sim';
+  slug: 'neon-rain' | 'akina-01-drift' | 'bistros-tavern' | 'pukey-auto-drink' | 'stock-price-reveal' | 'stock-sim-game';
+  heroTheme: 'neon' | 'akina' | 'tavern' | 'demon' | 'stock' | 'sim';
   kicker: string;
   effectLabel: string;
   title: string;
@@ -27,6 +28,17 @@ interface HeroSlideItem {
 }
 
 const HERO_SLIDES: HeroSlideItem[] = [
+  {
+    slug: 'neon-rain',
+    heroTheme: 'neon',
+    kicker: 'WEB 3D · 4K RHYTHM',
+    effectLabel: 'ARRIVAL · Neon laser',
+    title: 'NEON RAIN',
+    zhNote: '雨夜一闪 · 11 首曲库 · 60/120Hz',
+    to: '/play/neon-rain',
+    borderClass: 'border-sky-300/45',
+    accentBar: 'bg-sky-400',
+  },
   {
     slug: 'akina-01-drift',
     heroTheme: 'akina',
@@ -365,6 +377,13 @@ export function HeroMosaicStage({ inViewport }: HeroMosaicStageProps) {
   const activeSlide = HERO_SLIDES[activeIndex];
 
   const renderMainVisual = (slug: HeroSlideItem['slug']) => {
+    if (slug === 'neon-rain') {
+      return (
+        <div className="hero-arrive-neon relative h-full w-full overflow-hidden bg-[#070d18]">
+          <NeonRainMotionCover playReveal hideFooter inHero />
+        </div>
+      );
+    }
     if (slug === 'akina-01-drift') {
       return (
         <div className="hero-arrive-akina relative h-full w-full overflow-hidden bg-[#07101c]">

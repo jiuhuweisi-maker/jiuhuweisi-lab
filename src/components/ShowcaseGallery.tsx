@@ -15,8 +15,10 @@ import { PukeyDesktopPreview } from './showcase/PukeyDesktopPreview';
 import { StockRevealSvgPreview } from './showcase/StockRevealSvgPreview';
 import { StockSimPreview } from './showcase/StockSimPreview';
 import { AkinaDriftMotionCover } from './covers/AkinaDriftMotionCover';
+import { NeonRainMotionCover } from './covers/NeonRainMotionCover';
 
 const SHORT_NAMES: Record<string, string> = {
+  'neon-rain': 'NEON RAIN',
   'akina-01-drift': 'AKINA 01',
   'bistros-tavern': 'Tavern',
   'stock-sim-game': '模拟交易',
@@ -25,6 +27,7 @@ const SHORT_NAMES: Record<string, string> = {
 };
 
 const AMBIENT_TINT: Record<string, string> = {
+  'neon-rain': 'rgba(56, 189, 248, 0.16)',
   'akina-01-drift': 'rgba(255, 102, 74, 0.14)',
   'bistros-tavern': 'rgba(139, 92, 246, 0.14)',
   'stock-sim-game': 'rgba(20, 184, 166, 0.13)',
@@ -33,6 +36,15 @@ const AMBIENT_TINT: Record<string, string> = {
 };
 
 function getAccent(slug: string) {
+  if (slug === 'neon-rain') {
+    return {
+      bar: 'bg-sky-400',
+      tag: 'bg-sky-400/16 text-sky-100 border-sky-300/32',
+      check: 'text-sky-300',
+      btn: 'bg-sky-400 text-[#07111e] hover:bg-sky-300',
+      identityLabel: '4K 雨夜音游 · 11 首曲库 · 60/120Hz',
+    };
+  }
   if (slug === 'akina-01-drift') {
     return {
       bar: 'bg-[#ff6b52]',
@@ -131,6 +143,9 @@ function renderSecondaryAction(project: ProjectItem, forceDarkCard = false) {
 }
 
 function renderMobilePreview(slug: string) {
+  if (slug === 'neon-rain') {
+    return <NeonRainMotionCover compact playReveal={false} />;
+  }
   if (slug === 'akina-01-drift') {
     return <AkinaDriftMotionCover compact playReveal={false} />;
   }
@@ -292,7 +307,7 @@ export function ShowcaseGallery() {
               className="zh-copy max-w-[38ch] text-[13.5px] sm:text-right"
               style={{ color: 'var(--page-muted)' }}
             >
-              移动指针感受舞台 3D 视差与分层景深；向下自然滚动，依次进入四件各自独立的真实作品。
+              移动指针感受舞台 3D 视差与分层景深；向下自然滚动，依次进入 {featuredList.length} 件各自独立的真实作品。
             </p>
           </motion.div>
 

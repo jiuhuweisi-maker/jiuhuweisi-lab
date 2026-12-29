@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export interface StageBorderBeamProps {
   children: ReactNode;
   theme?: 'dark' | 'light';
-  accentTheme?: 'akina' | 'tavern' | 'demon' | 'stock' | 'sim';
+  accentTheme?: 'neon' | 'akina' | 'tavern' | 'demon' | 'stock' | 'sim';
   active?: boolean;
   hovered?: boolean;
   radiusClass?: string;

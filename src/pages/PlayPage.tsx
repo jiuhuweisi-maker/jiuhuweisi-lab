@@ -40,9 +40,9 @@ export function PlayPage() {
   const statusMeta = STATUS_META[project.status];
 
   return (
-    <main id="main-content" className="page-container py-8 pb-20 sm:py-10">
+    <main id="main-content" className="page-container play-page-main py-8 pb-20 sm:py-10">
       {/* 顶部返回与项目信息栏 */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="play-page-header mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <Link
             to={backTo}
@@ -62,7 +62,7 @@ export function PlayPage() {
               {statusMeta.label}
             </span>
           </div>
-          <p className="zh-copy mt-1.5 max-w-[68ch] text-[14.5px] text-[#585b68]">
+          <p className="play-page-desc zh-copy mt-1.5 max-w-[68ch] text-[14.5px] text-[#585b68]">
             {project.description}
           </p>
         </div>
@@ -104,7 +104,7 @@ export function PlayPage() {
           runtimeNote={project.launch.runtimeNote}
           heightClass={
             project.launch.url.startsWith('/')
-              ? 'h-[80dvh] min-h-[620px]'
+              ? 'play-iframe-game'
               : undefined
           }
           loadingHint={
