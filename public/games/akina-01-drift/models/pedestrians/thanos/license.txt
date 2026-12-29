@@ -1,0 +1,11 @@
+Model Information:
+* title:	Thanos
+* source:	https://sketchfab.com/3d-models/thanos-c055f1a591634ec49996c140669f2457
+* author:	connorsturgis (https://sketchfab.com/connorsturgis)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Thanos" (https://sketchfab.com/3d-models/thanos-c055f1a591634ec49996c140669f2457) by connorsturgis (https://sketchfab.com/connorsturgis) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

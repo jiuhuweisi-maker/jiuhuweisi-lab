@@ -17,7 +17,8 @@ export type PreviewKind =
   | 'lab-nodes'
   | 'skill-cards'
   | 'monolith-stack'
-  | 'minato-penguin';
+  | 'minato-penguin'
+  | 'akina-01-drift';
 
 export interface ProjectLaunch {
   mode: 'internal' | 'iframe' | 'external';
@@ -62,10 +63,10 @@ export const WORKS_FILTER_OPTIONS: { id: WorksFilterId; label: string }[] = [
 ];
 
 export const FEATURED_SLUGS = [
+  'akina-01-drift',
   'bistros-tavern',
   'stock-sim-game',
   'pukey-auto-drink',
-  'stock-price-reveal',
 ] as const;
 
 export const STATUS_META: Record<
@@ -95,6 +96,37 @@ export const STATUS_META: Record<
 };
 
 export const projects: ProjectItem[] = [
+  {
+    slug: 'akina-01-drift',
+    title: 'AKINA 01 · 雨夜漂移环线',
+    subtitle: 'Three.js · 6 车实车车库 · 双闭环赛道 · 亲录车神 AI',
+    description:
+      '秋名山与赛博涩谷双闭环雨夜 3D 漂移竞速游戏：6 台经典实车与 4 维改装升级、写实分叉落雷与斑马线突发事件、127 BPM Tokyo Drift 卡拍漂移，支持亲自录制 1 圈数据作为「车神」AI 基准同场飙车。',
+    domain: 'web-viz',
+    status: 'playable',
+    tags: ['Web 3D', 'Three.js', '雨夜漂移', '亲录 AI'],
+    featured: true,
+    preview: {
+      kind: 'akina-01-drift',
+      image: '/images/covers/akina-01-drift.jpg',
+      alt: 'AKINA 01 雨夜漂移环线 3D 实车雨夜起点画面',
+    },
+    launch: {
+      mode: 'iframe',
+      url: '/games/akina-01-drift/index.html',
+      ctaLabel: '立即试玩',
+      runtimeNote:
+        '支持桌面端 WASD/方向键 + Shift 氮气 + Space 手刹，以及手机端双拇指触控；可点击右上角新窗口全屏飙车。',
+    },
+    repoUrl: 'https://github.com/jiuhuweisi-maker/akina-01-drift',
+    updatedAt: '2026-12',
+    highlights: [
+      '秋名山（观景弯/钢桁架大桥/隧道/暴雨落雷）与赛博涩谷（首都高高架/十字路口斑马线/明亮隧道）双无缝闭环多圈赛道。',
+      '6 台实车按需懒加载（AE86、RX-7、Nissan Z、Model 3、Maybach、C63 DTM）与 4 维车库改装升级系统。',
+      '玩家可亲自录制 1 圈跑法数据并直接绑定为「车神」AI 基准，支持导出/导入分享与全息 Ghost 残影挑战。',
+      '桌面端与移动端完整适配，零外链全本地静态部署，内置 127 BPM Tokyo Drift BGM 与润耳低通引擎音效。',
+    ],
+  },
   {
     slug: 'bistros-tavern',
     title: "Bistro's Tavern 小酒馆主页",

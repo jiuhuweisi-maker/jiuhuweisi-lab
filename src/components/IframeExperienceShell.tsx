@@ -26,7 +26,7 @@ export function IframeExperienceShell({
   const [status, setStatus] = useState<'loading' | 'loaded' | 'timeout'>('loading');
   const [autoHeight, setAutoHeight] = useState<number | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const isLocalEmbed = url.startsWith('/');
+  const isStockSim = url.includes('stock-sim-game');
 
   useLayoutEffect(() => {
     setStatus('loading');
@@ -38,7 +38,7 @@ export function IframeExperienceShell({
   }, [reloadKey, url]);
 
   useLayoutEffect(() => {
-    if (!isLocalEmbed || typeof window === 'undefined') return;
+    if (!isStockSim || typeof window === 'undefined') return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow) return;
       const data = e.data as { type?: string; height?: number } | null;
@@ -52,11 +52,11 @@ export function IframeExperienceShell({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [isLocalEmbed]);
+  }, [isStockSim]);
 
   // 向同源本地 iframe 同步父窗口滚动后的可视区顶部偏移，确保内部悬浮新闻卡始终停在屏幕右上角
   useEffect(() => {
-    if (!isLocalEmbed || typeof window === 'undefined') return;
+    if (!isStockSim || typeof window === 'undefined') return;
     let raf = 0;
     let lastTop = -1;
     let lastVh = -1;
@@ -97,7 +97,7 @@ export function IframeExperienceShell({
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [isLocalEmbed, status, autoHeight, reloadKey]);
+  }, [isStockSim, status, autoHeight, reloadKey]);
 
   const handleReload = () => {
     setReloadKey((k) => k + 1);
@@ -158,7 +158,7 @@ export function IframeExperienceShell({
           <div className="absolute inset-x-4 top-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-50/95 px-4 py-3 text-[13px] text-amber-900 shadow-sm backdrop-blur">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>{isLocalEmbed ? '游戏尚未启动，请检查网络或重试。' : '页面加载时间较长，可能被目标站点限制嵌入或当前网络受阻。'}</span>
+              <span>{url.startsWith('/') ? '游戏尚未启动，请检查网络或重试。' : '页面加载时间较长，可能被目标站点限制嵌入或当前网络受阻。'}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -186,16 +186,18 @@ export function IframeExperienceShell({
           key={url + reloadKey}
           src={url}
           title={title}
-          onLoad={isLocalEmbed ? undefined : () => setStatus('loaded')}
-          scrolling={isLocalEmbed && autoHeight !== null ? 'no' : undefined}
+          onLoad={isStockSim ? undefined : () => setStatus('loaded')}
+          scrolling={isStockSim && autoHeight !== null ? 'no' : undefined}
           style={
-            isLocalEmbed && autoHeight !== null
+            isStockSim && autoHeight !== null
               ? { height: `${autoHeight}px` }
               : undefined
           }
-          className={`block w-full border-0 bg-[#f7f7f4] ${
-            isLocalEmbed && autoHeight !== null ? 'min-h-[680px]' : heightClass
+          className={`block w-full border-0 bg-[#07111e] ${
+            isStockSim && autoHeight !== null ? 'min-h-[680px]' : heightClass
           }`}
+          allow="autoplay; fullscreen"
+          allowFullScreen
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
           referrerPolicy="strict-origin-when-cross-origin"
         />
