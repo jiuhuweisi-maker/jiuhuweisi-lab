@@ -98,6 +98,14 @@ body {
     --aurora-c 1.4s ease;
 }
 
+body[data-hero="akina"] {
+  --glow-a: rgba(255, 107, 82, 0.22);
+  --glow-b: rgba(56, 189, 248, 0.18);
+  --glow-c: rgba(167, 156, 255, 0.14);
+  --aurora-a: #ff6b52;
+  --aurora-b: #38bdf8;
+}
+
 body[data-hero="demon"] {
   --glow-a: rgba(232, 178, 110, 0.24);
   --glow-b: rgba(196, 120, 130, 0.16);
@@ -517,6 +525,18 @@ input[type="search"]::-webkit-search-decoration {
   );
 }
 
+.stage-beam-akina {
+  background: conic-gradient(
+    from var(--stage-beam-angle),
+    transparent 0deg,
+    transparent 225deg,
+    rgba(255, 107, 82, 0.48) 278deg,
+    rgba(255, 134, 104, 0.98) 324deg,
+    rgba(56, 189, 248, 0.88) 348deg,
+    transparent 360deg
+  );
+}
+
 .stage-beam-sim {
   background: conic-gradient(
     from var(--stage-beam-angle),
@@ -770,6 +790,7 @@ input[type="search"]::-webkit-search-decoration {
   animation: hero-arrive-amber-anim 0.96s cubic-bezier(0.2, 0.92, 0.24, 1.045) both;
 }
 
+.hero-arrive-akina,
 .hero-arrive-sim {
   animation: hero-arrive-sim-anim 0.82s cubic-bezier(0.2, 0.92, 0.24, 1.045) both;
 }
@@ -1424,7 +1445,86 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
+/* 8. AKINA 01 雨夜漂移环线：闭环尾灯光流 + APEX/NITRO 呼吸 + 轻斜雨丝 + 悬停出弯涡轮徽标 */
+@keyframes akina-trail-loop {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -898; }
+}
+
+@keyframes akina-rain-fall {
+  0% { transform: translate3d(0, -14px, 0); opacity: 0; }
+  25% { opacity: 0.72; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(-12px, 28px, 0); opacity: 0; }
+}
+
+.cover-akina-trail {
+  animation: akina-trail-loop 4.6s linear infinite;
+}
+
+.cover-akina-ghost {
+  animation: akina-trail-loop 5.8s linear infinite;
+  animation-delay: -2.2s;
+}
+
+.cover-akina-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sim-bs-breathe 3s ease-in-out infinite;
+}
+
+.cover-akina-pulse-delay {
+  animation-delay: 1.3s;
+}
+
+.cover-akina-rain {
+  animation: akina-rain-fall 2.6s linear infinite;
+}
+
+.cover-akina-rain-1 { animation-delay: 0s; }
+.cover-akina-rain-2 { animation-delay: 0.7s; }
+.cover-akina-rain-3 { animation-delay: 1.4s; }
+.cover-akina-rain-4 { animation-delay: 2.0s; }
+
+.cover-akina-nitro-bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cover-akina-hover-boost {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.94);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .cover-akina-hover-boost {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .group:hover .cover-akina-nitro-bar {
+    transform: scaleX(1.22);
+  }
+  .group:hover .cover-akina-trail {
+    animation-duration: 2.6s;
+  }
+}
+
+.group:focus-within .cover-akina-hover-boost {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
 /* 统一离屏暂停 */
+[data-anim-active="false"] .cover-akina-trail,
+[data-anim-active="false"] .cover-akina-ghost,
+[data-anim-active="false"] .cover-akina-pulse,
+[data-anim-active="false"] .cover-akina-rain,
 [data-anim-active="false"] .cover-tavern-lantern,
 [data-anim-active="false"] .cover-tavern-moon,
 [data-anim-active="false"] .cover-pukey-liq-l,
@@ -1447,7 +1547,8 @@ input[type="search"]::-webkit-search-decoration {
 @media (max-width: 767px) {
   .cover-pukey-bubble-sec,
   .cover-ai-packet-sec,
-  .cover-penguin-snow-sec {
+  .cover-penguin-snow-sec,
+  .cover-akina-sec {
     display: none;
   }
 }

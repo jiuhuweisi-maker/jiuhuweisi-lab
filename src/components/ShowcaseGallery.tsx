@@ -14,8 +14,10 @@ import { TavernPixelPreview } from './showcase/TavernPixelPreview';
 import { PukeyDesktopPreview } from './showcase/PukeyDesktopPreview';
 import { StockRevealSvgPreview } from './showcase/StockRevealSvgPreview';
 import { StockSimPreview } from './showcase/StockSimPreview';
+import { AkinaDriftMotionCover } from './covers/AkinaDriftMotionCover';
 
 const SHORT_NAMES: Record<string, string> = {
+  'akina-01-drift': 'AKINA 01',
   'bistros-tavern': 'Tavern',
   'stock-sim-game': '模拟交易',
   'pukey-auto-drink': 'Pukey',
@@ -23,6 +25,7 @@ const SHORT_NAMES: Record<string, string> = {
 };
 
 const AMBIENT_TINT: Record<string, string> = {
+  'akina-01-drift': 'rgba(255, 102, 74, 0.14)',
   'bistros-tavern': 'rgba(139, 92, 246, 0.14)',
   'stock-sim-game': 'rgba(20, 184, 166, 0.13)',
   'pukey-auto-drink': 'rgba(217, 155, 92, 0.13)',
@@ -30,6 +33,15 @@ const AMBIENT_TINT: Record<string, string> = {
 };
 
 function getAccent(slug: string) {
+  if (slug === 'akina-01-drift') {
+    return {
+      bar: 'bg-[#ff6b52]',
+      tag: 'bg-[#ff6b52]/16 text-orange-100 border-[#ff896c]/30',
+      check: 'text-[#ff896c]',
+      btn: 'bg-[#ff6b52] text-[#09111c] hover:bg-[#ff856c]',
+      identityLabel: '秋名山 · 赛博涩谷双闭环 · 6 车实车',
+    };
+  }
   if (slug === 'bistros-tavern') {
     return {
       bar: 'bg-violet-400',
@@ -119,6 +131,9 @@ function renderSecondaryAction(project: ProjectItem, forceDarkCard = false) {
 }
 
 function renderMobilePreview(slug: string) {
+  if (slug === 'akina-01-drift') {
+    return <AkinaDriftMotionCover compact playReveal={false} />;
+  }
   if (slug === 'bistros-tavern') {
     return <TavernPixelPreview playReveal={false} staticMode />;
   }

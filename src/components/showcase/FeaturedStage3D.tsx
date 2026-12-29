@@ -9,6 +9,7 @@ import { TavernPixelPreview } from './TavernPixelPreview';
 import { PukeyDesktopPreview } from './PukeyDesktopPreview';
 import { StockRevealSvgPreview } from './StockRevealSvgPreview';
 import { StockSimPreview } from './StockSimPreview';
+import { AkinaDriftMotionCover } from '../covers/AkinaDriftMotionCover';
 
 interface FeaturedStage3DProps {
   activeProject: ProjectItem;
@@ -18,6 +19,8 @@ interface FeaturedStage3DProps {
 }
 
 const BACKDROP_BY_SLUG: Record<string, string> = {
+  'akina-01-drift':
+    'radial-gradient(ellipse 80% 70% at 32% 26%, rgba(255, 102, 74, 0.34), transparent 72%), #07101c',
   'bistros-tavern':
     'radial-gradient(ellipse 80% 70% at 30% 25%, rgba(168, 124, 240, 0.34), transparent 72%), #161320',
   'stock-sim-game':
@@ -29,6 +32,9 @@ const BACKDROP_BY_SLUG: Record<string, string> = {
 };
 
 function renderStageMedia(project: ProjectItem, shouldPlay: boolean) {
+  if (project.slug === 'akina-01-drift') {
+    return <AkinaDriftMotionCover playReveal={shouldPlay} />;
+  }
   if (project.slug === 'bistros-tavern') {
     return <TavernPixelPreview playReveal={shouldPlay} />;
   }

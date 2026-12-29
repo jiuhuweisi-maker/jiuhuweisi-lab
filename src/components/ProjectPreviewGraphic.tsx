@@ -6,6 +6,7 @@ import { MiniStockPreview } from '../games/stock-price-reveal/MiniStockPreview';
 import { PukeyMotionCover } from './covers/PukeyMotionCover';
 import { StockSimMotionCover } from './covers/StockSimMotionCover';
 import { MonolithStackCover } from './covers/MonolithStackCover';
+import { AkinaDriftMotionCover } from './covers/AkinaDriftMotionCover';
 
 interface ProjectPreviewGraphicProps {
   kind: PreviewKind;
@@ -114,6 +115,10 @@ export function ProjectPreviewGraphic({
 
   if (kind === 'monolith-stack') {
     return <MonolithStackCover compact />;
+  }
+
+  if (kind === 'akina-01-drift') {
+    return <AkinaDriftMotionCover compact />;
   }
 
   return (

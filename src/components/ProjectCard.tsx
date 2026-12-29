@@ -19,6 +19,15 @@ interface AccentConfig {
 }
 
 const PROJECT_ACCENT: Record<string, AccentConfig> = {
+  // AKINA 01 赛道朱红橙
+  'akina-01-drift': {
+    labelText: 'text-[#c2410c]',
+    badgeClass: 'border-orange-200 bg-orange-50 text-[#9a3412]',
+    dotClass: 'bg-[#ea580c]',
+    ctaClass: 'bg-[#d94832] text-white hover:bg-[#b83724]',
+    borderHoverClass: 'hover:border-orange-300/85 focus-within:border-orange-300/85',
+    metaBadge: 'Web 3D · 6 车实车 · 亲录车神 AI',
+  },
   // 酒馆紫
   'bistros-tavern': {
     labelText: 'text-[#6d28d9]',

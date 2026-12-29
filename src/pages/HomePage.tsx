@@ -76,8 +76,9 @@ function LazyLabSection() {
 }
 
 const BENTO_ORDER = [
-  'bistros-tavern',
+  'akina-01-drift',
   'pukey-auto-drink',
+  'bistros-tavern',
   'stock-sim-game',
   'minato-penguin',
   'monolith-stack',
@@ -87,12 +88,13 @@ const BENTO_ORDER = [
 ] as const;
 
 const BENTO_SPAN_CLASS: Record<string, string> = {
-  'bistros-tavern': 'lg:col-span-4',
+  'akina-01-drift': 'lg:col-span-4',
   'pukey-auto-drink': 'lg:col-span-2',
+  'bistros-tavern': 'lg:col-span-3',
   'stock-sim-game': 'lg:col-span-3',
-  'minato-penguin': 'lg:col-span-3',
-  'monolith-stack': 'lg:col-span-3',
-  'ai-automation-lab': 'lg:col-span-3',
+  'minato-penguin': 'lg:col-span-2',
+  'monolith-stack': 'lg:col-span-2',
+  'ai-automation-lab': 'lg:col-span-2',
   'web-frontend-design': 'lg:col-span-2',
   'stock-price-reveal': 'lg:col-span-4',
 };
@@ -325,7 +327,7 @@ export function HomePage() {
               >
                 {displayProjects.map((project, idx) => {
                   const spanClass = isDefaultBento ? BENTO_SPAN_CLASS[project.slug] || 'lg:col-span-2' : '';
-                  const isWide = isDefaultBento && (project.slug === 'bistros-tavern' || project.slug === 'stock-price-reveal');
+                  const isWide = isDefaultBento && spanClass === 'lg:col-span-4';
                   return (
                     <InView
                       key={project.slug}

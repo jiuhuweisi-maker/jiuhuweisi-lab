@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { PukeyMotionCover } from '../covers/PukeyMotionCover';
 import { StockSimMotionCover } from '../covers/StockSimMotionCover';
+import { AkinaDriftMotionCover } from '../covers/AkinaDriftMotionCover';
 import { StockRevealSvgPreview } from '../showcase/StockRevealSvgPreview';
 import { StageBorderBeam } from '../ui/StageBorderBeam';
 import { SlidingNumber } from '../motion/SlidingNumber';
@@ -14,8 +15,8 @@ const ROTATION_MS = 8000;
 const MANUAL_HOLD_MS = 12000;
 
 interface HeroSlideItem {
-  slug: 'bistros-tavern' | 'pukey-auto-drink' | 'stock-price-reveal' | 'stock-sim-game';
-  heroTheme: 'tavern' | 'demon' | 'stock' | 'sim';
+  slug: 'akina-01-drift' | 'bistros-tavern' | 'pukey-auto-drink' | 'stock-price-reveal' | 'stock-sim-game';
+  heroTheme: 'akina' | 'tavern' | 'demon' | 'stock' | 'sim';
   kicker: string;
   effectLabel: string;
   title: string;
@@ -26,6 +27,17 @@ interface HeroSlideItem {
 }
 
 const HERO_SLIDES: HeroSlideItem[] = [
+  {
+    slug: 'akina-01-drift',
+    heroTheme: 'akina',
+    kicker: 'WEB 3D · THREE.JS',
+    effectLabel: 'ARRIVAL · Night drift',
+    title: 'AKINA 01',
+    zhNote: '雨夜漂移环线 · 6 车实车',
+    to: '/play/akina-01-drift',
+    borderClass: 'border-[#ff876b]/45',
+    accentBar: 'bg-[#ff6b52]',
+  },
   {
     slug: 'bistros-tavern',
     heroTheme: 'tavern',
@@ -353,6 +365,13 @@ export function HeroMosaicStage({ inViewport }: HeroMosaicStageProps) {
   const activeSlide = HERO_SLIDES[activeIndex];
 
   const renderMainVisual = (slug: HeroSlideItem['slug']) => {
+    if (slug === 'akina-01-drift') {
+      return (
+        <div className="hero-arrive-akina relative h-full w-full overflow-hidden bg-[#07101c]">
+          <AkinaDriftMotionCover playReveal hideFooter inHero />
+        </div>
+      );
+    }
     if (slug === 'bistros-tavern') {
       return (
         <div className="hero-arrive-warm relative h-full w-full overflow-hidden bg-[#1a1822]">

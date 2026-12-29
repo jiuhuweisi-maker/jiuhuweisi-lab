@@ -108,8 +108,7 @@ export const projects: ProjectItem[] = [
     featured: true,
     preview: {
       kind: 'akina-01-drift',
-      image: '/images/covers/akina-01-drift.jpg',
-      alt: 'AKINA 01 雨夜漂移环线 3D 实车雨夜起点画面',
+      alt: 'AKINA 01 雨夜漂移环线动态矢量封面：秋名山与赛博涩谷双闭环光轨、APEX 与 NITRO 锚点',
     },
     launch: {
       mode: 'iframe',
