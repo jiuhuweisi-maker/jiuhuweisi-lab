@@ -1789,11 +1789,28 @@ html[data-perf-tier="2"] .gemini-blob-c {
   opacity: 0.11 !important;
 }
 
-/* ===== 站内独立游戏 iframe 响应式视口适配（桌面大屏 / 手机竖屏 / 手机矮横屏） ===== */
+/* ===== 站内独立游戏 iframe 响应式视口适配（桌面大屏 / 手机竖屏 / 手机矮横屏 / 强制 90° 横屏全屏） ===== */
 .play-iframe-game {
   height: min(82dvh, 780px);
   min-height: 560px;
   touch-action: none;
+}
+
+.iframe-shell-immersive {
+  width: 100dvw;
+  height: 100dvh;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.iframe-stage-rotated {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvh;
+  height: 100dvw;
+  transform-origin: top left;
+  transform: translate3d(100dvw, 0, 0) rotate(90deg);
 }
 
 @media (max-width: 767px) {
